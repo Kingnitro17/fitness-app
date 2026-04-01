@@ -1,0 +1,186 @@
+﻿> Task :gradle:checkKotlinGradlePluginConfigurationErrors
+> Task :gradle:compileKotlin UP-TO-DATE
+> Task :gradle:compileJava NO-SOURCE
+> Task :gradle:compileGroovy NO-SOURCE
+> Task :gradle:pluginDescriptors UP-TO-DATE
+> Task :gradle:processResources UP-TO-DATE
+> Task :gradle:classes UP-TO-DATE
+> Task :gradle:jar UP-TO-DATE
+
+> Configure project :rive_common
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+C/C++: Platform version 16 is unsupported by this NDK, using 19 instead. Please change minSdk to at least 19 to avoid this warning.
+WARNING: We recommend using a newer Android Gradle plugin to use compileSdk = 36
+
+This Android Gradle plugin (8.6.0) was tested up to compileSdk = 35.
+
+You are strongly encouraged to update your project to use a newer
+Android Gradle plugin that has been tested with compileSdk = 36.
+
+If you are already using the latest version of the Android Gradle plugin,
+you may need to wait until a newer version with support for compileSdk = 36 is available.
+
+For more information refer to the compatibility table:
+https://d.android.com/r/tools/api-level-support
+
+To suppress this warning, add/update
+    android.suppressUnsupportedCompileSdk=36
+to this project's gradle.properties.
+
+> Task :app:DebugMinSdkCheck
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :app:compileFlutterBuildDebug
+./gradlew : ../AppData/Local/P
+ub/Cache/hosted/pub.dev/win32-
+5.1.1/lib/src/guid.dart:32:9: 
+Error: Type 
+'UnmodifiableUint8ListView' 
+not found.
+At line:1 char:1
++ ./gradlew assembleDebug > 
+gradlew_out4.txt 2>&1; 
+Get-Content gradlew_ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : 
+    NotSpecified: (../AppDat  
+  a/Loca...iew' not found.:   
+ String) [], RemoteExcepti    
+on
+    + FullyQualifiedErrorId : 
+    NativeCommandError
+ 
+  final 
+UnmodifiableUint8ListView 
+bytes;
+        
+^^^^^^^^^^^^^^^^^^^^^^^^^
+lib/core/theme/app_theme.dart:
+53:18: Error: The argument 
+type 'CardTheme' can't be 
+assigned to the parameter 
+type 'CardThemeData?'.
+ - 'CardTheme' is from 'packag
+e:flutter/src/material/card_th
+eme.dart' ('/C:/src/flutter/pa
+ckages/flutter/lib/src/materia
+l/card_theme.dart').
+ - 'CardThemeData' is from 'pa
+ckage:flutter/src/material/car
+d_theme.dart' ('/C:/src/flutte
+r/packages/flutter/lib/src/mat
+erial/card_theme.dart').
+      cardTheme: CardTheme(
+                 ^
+lib/core/theme/app_theme.dart:
+108:18: Error: The argument 
+type 'CardTheme' can't be 
+assigned to the parameter 
+type 'CardThemeData?'.
+ - 'CardTheme' is from 'packag
+e:flutter/src/material/card_th
+eme.dart' ('/C:/src/flutter/pa
+ckages/flutter/lib/src/materia
+l/card_theme.dart').
+ - 'CardThemeData' is from 'pa
+ckage:flutter/src/material/car
+d_theme.dart' ('/C:/src/flutte
+r/packages/flutter/lib/src/mat
+erial/card_theme.dart').
+      cardTheme: CardTheme(
+                 ^
+../AppData/Local/Pub/Cache/hos
+ted/pub.dev/win32-5.1.1/lib/sr
+c/guid.dart:32:9: Error: 
+'UnmodifiableUint8ListView' 
+isn't a type.
+  final 
+UnmodifiableUint8ListView 
+bytes;
+        
+^^^^^^^^^^^^^^^^^^^^^^^^^
+../AppData/Local/Pub/Cache/hos
+ted/pub.dev/win32-5.1.1/lib/sr
+c/guid.dart:52:17: Error: 
+Method not found: 
+'UnmodifiableUint8ListView'.
+    return Guid(UnmodifiableUi
+nt8ListView(guid));
+                
+^^^^^^^^^^^^^^^^^^^^^^^^^
+../AppData/Local/Pub/Cache/hos
+ted/pub.dev/win32-5.1.1/lib/sr
+c/guid.dart:56:31: Error: 
+Method not found: 
+'UnmodifiableUint8ListView'.
+  factory Guid.zero() => Guid(
+UnmodifiableUint8ListView(Uint
+8List(16)));
+                              
+^^^^^^^^^^^^^^^^^^^^^^^^^
+../AppData/Local/Pub/Cache/hos
+ted/pub.dev/win32-5.1.1/lib/sr
+c/guid.dart:100:17: Error: 
+Method not found: 
+'UnmodifiableUint8ListView'.
+    return Guid(UnmodifiableUi
+nt8ListView(Uint8List.fromList
+(guidAsBytes)));
+                
+^^^^^^^^^^^^^^^^^^^^^^^^^
+Target 
+kernel_snapshot_program 
+failed: Exception
+
+
+> Task :app:compileFlutterBuildDebug FAILED
+
+FAILURE: Build failed with an 
+exception.
+
+* What went wrong:
+Execution failed for task ':ap
+p:compileFlutterBuildDebug'.
+> Process 'command 'C:\src\flu
+tter\bin\flutter.bat'' 
+finished with non-zero exit 
+value 1
+
+* Try:
+> Run with --stacktrace 
+option to get the stack trace.
+> Run with --info or --debug 
+option to get more log output.
+> Run with --scan to get full 
+insights.
+> Get more help at 
+https://help.gradle.org.
+
+BUILD FAILED in 57s
+7 actionable tasks: 3 executed, 4 up-to-date

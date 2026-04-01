@@ -1,0 +1,10 @@
+{ "@@locale": "sn",
+  "appTitle": "Future Times Gym",
+  "welcomeBack": "Welcome Back", 
+  "joinMovement": "Join the Movement",
+  "email": "Email",
+  "password": "Password",
+  "logIn": "Log In",
+  "signUp": "Sign Up"
+}
+

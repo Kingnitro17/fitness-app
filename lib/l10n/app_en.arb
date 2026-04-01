@@ -1,0 +1,16 @@
+{ "@@locale": "en",
+  "appTitle": "Future Times Gym",
+  "@appTitle": {
+    "description": "App title"
+  },
+  "welcomeBack": "Welcome Back",
+  "@welcomeBack": {
+    "description": "Auth login title"
+  },
+  "joinMovement": "Join the Movement",
+  "email": "Email",
+  "password": "Password",
+  "logIn": "Log In",
+  "signUp": "Sign Up"
+}
+

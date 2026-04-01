@@ -1,0 +1,65 @@
+﻿./gradlew : 
+At line:1 char:1
++ ./gradlew 
+assembleDebug > 
+gradlew_out2.txt 2>&1; 
+Get-Content gradlew_ 
+...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~
+~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (:String) [],    
+ RemoteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+FAILURE: Build failed 
+with an exception.
+
+* Where:
+Settings file 'C:\Users
+\User\future_times_app\
+android\settings.gradle
+' line: 20
+
+* What went wrong:
+Plugin [id: 'com.androi
+d.application', 
+version: '8.3.2', 
+apply: false] was not 
+found in any of the 
+following sources:
+
+- Gradle Core Plugins 
+(plugin is not in 
+'org.gradle' namespace)
+- Included Builds (No 
+included builds 
+contain this plugin)
+- Plugin Repositories 
+(could not resolve 
+plugin artifact 'com.an
+droid.application:com.a
+ndroid.application.grad
+le.plugin:8.3.2')
+  Searched in the 
+following repositories:
+    Gradle Central 
+Plugin Repository
+
+* Try:
+> Run with 
+--stacktrace option to 
+get the stack trace.
+> Run with --info or 
+--debug option to get 
+more log output.
+> Run with --scan to 
+get full insights.
+> Get more help at http
+s://help.gradle.org.
+
+BUILD FAILED in 4s

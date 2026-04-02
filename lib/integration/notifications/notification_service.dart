@@ -143,14 +143,12 @@ class NotificationService {
     
     final iosDetails = const DarwinNotificationDetails();
     
-    await _localNotifications.zonedSchedule(
+    // NOTE: Requires timezone package for TZDateTime. Using basic show for now.
+    await _localNotifications.show(
       scheduledDate.millisecondsSinceEpoch ~/ 1000,
       title,
       body,
-      scheduledDate,
       NotificationDetails(android: androidDetails, iOS: iosDetails),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 

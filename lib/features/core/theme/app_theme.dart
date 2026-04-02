@@ -48,7 +48,7 @@ class AppTheme {
         padding: EdgeInsets.symmetric(horizontal: 36, vertical: 14),
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: AppColors.lightBgSecondary,
       elevation: 10,
       shadowColor: Colors.black26,
@@ -101,7 +101,7 @@ class AppTheme {
         padding: EdgeInsets.symmetric(horizontal: 36, vertical: 14),
       ),
     ),
-    cardTheme: CardTheme(
+    cardTheme: CardThemeData(
       color: AppColors.darkBgCard,
       elevation: 30,
       shadowColor: Colors.black54,

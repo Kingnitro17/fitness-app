@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'core/theme/gym_theme.dart';
+import 'shared/widgets/glass_widgets.dart';
 import 'presentation/screens/gym_splash_screen.dart';
 import 'presentation/screens/gym_auth_screens.dart';
 import 'presentation/screens/gym_home_screen.dart';
@@ -9,6 +10,7 @@ import 'presentation/screens/exercise_library_screen.dart';
 import 'presentation/screens/progress_tracker_screen.dart';
 import 'presentation/screens/profile_screen.dart';
 import 'presentation/widgets/gym_sections.dart';
+import 'features/bot/presentation/screens/fitness_bot_screen.dart';
 
 /// Future Times Gym - Main Entry Point
 /// Complete Flutter app with WhatsApp button, animations, and all features
@@ -90,7 +92,7 @@ class _GymMainAppState extends State<GymMainApp> {
     _screens = [
       const GymHomeScreen(),
       const WorkoutPlansScreen(),
-      const ExerciseLibraryScreen(),
+      const FitnessBotScreen(),
       const ProgressTrackerScreen(),
       const ProfileScreen(),
     ];
@@ -121,8 +123,19 @@ class _GymMainAppState extends State<GymMainApp> {
           index: _selectedIndex,
           children: _screens,
         ),
-        bottomNavigationBar: _buildBottomNavBar(),
-        floatingActionButton: _buildFloatingButtons(),
+        bottomNavigationBar: FloatingGlassNav(
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped,
+          items: const [
+            NavItem(icon: Icons.home, label: 'Home'),
+            NavItem(icon: Icons.fitness_center, label: 'Workouts'),
+            NavItem(icon: Icons.smart_toy, label: 'Bot'),
+            NavItem(icon: Icons.trending_up, label: 'Progress'),
+            NavItem(icon: Icons.person, label: 'Profile'),
+          ],
+        ),
+        floatingActionButton: const WhatsAppButton(),
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       ),
     );
   }

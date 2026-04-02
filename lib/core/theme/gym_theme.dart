@@ -13,6 +13,8 @@ class GymColors {
   static const Color secondary = Color(0xFFFED800);
   static const Color blue = Color(0xFF0F85EA);
   static const Color teal = Color(0xFF337287);
+  static const Color red = Color(0xFFE74C3C);
+  static const Color green = Color(0xFF27AE60);
   static const Color muted = Color(0xFFA06D57);
   static const Color mustard = Color(0xFFB49923);
   static const Color dark = Color(0xFF2C353C);

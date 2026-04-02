@@ -17,8 +17,7 @@ import 'presentation/screens/gym_auth_screens.dart';
 import 'presentation/screens/workout_plans_screen.dart';
 import 'presentation/screens/exercise_library_screen.dart';
 import 'presentation/screens/progress_tracker_screen.dart';
-import 'presentation/screens/profile_screen.dart';
-import 'presentation/screens/splash_screen.dart';
+// Using features/profile/presentation/pages/profile_screen.dart instead
 import 'presentation/screens/gender_selection_page.dart';
 import 'presentation/screens/goal_selection_page.dart';
 import 'presentation/screens/focus_area_page.dart';
@@ -35,7 +34,7 @@ import 'presentation/screens/auth_screen.dart';
 import 'features/dashboard/presentation/pages/dashboard_screen.dart';
 import 'features/workouts/presentation/pages/workouts_screen.dart';
 import 'features/progress/presentation/pages/progress_screen.dart';
-import 'features/profile/presentation/pages/profile_screen.dart';
+import 'features/profile/presentation/pages/profile_screen.dart' as profile_page;
 import 'presentation/widgets/scaffold_with_nav_bar.dart';
 
 void main() async {
@@ -114,7 +113,9 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/',
-        builder: (context, state) => const SplashScreen(),
+        builder: (context, state) => SplashScreen(
+          onComplete: () => context.go('/landing'),
+        ),
       ),
       GoRoute(
         path: '/age-selection',
@@ -195,7 +196,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/profile',
-                builder: (context, state) => const ProfileScreen(),
+                builder: (context, state) => const profile_page.ProfileScreen(),
               ),
             ],
           ),

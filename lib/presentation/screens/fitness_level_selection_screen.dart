@@ -18,7 +18,9 @@ class _FitnessLevelSelectionScreenState extends ConsumerState<FitnessLevelSelect
   final List<String> _options = [
     'I\'m very fit',
     'I\'m fit',
-    'I\'m not very fit',
+    'I\'m okay',
+    'I slowly getting there',
+    'I\'m just starting',
   ];
 
   Widget _buildProgressTracker(int step, int total) {
@@ -68,7 +70,13 @@ class _FitnessLevelSelectionScreenState extends ConsumerState<FitnessLevelSelect
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                        onTap: () => context.pop(),
+                        onTap: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/experience-selection');
+                          }
+                        },
                         child: Container(
                           width: 44,
                           height: 44,
@@ -82,7 +90,7 @@ class _FitnessLevelSelectionScreenState extends ConsumerState<FitnessLevelSelect
                           ),
                         ),
                       ),
-                      _buildProgressTracker(8, 11),
+                      _buildProgressTracker(8, 21),
                     ],
                   ),
                 ),
@@ -140,13 +148,33 @@ class _FitnessLevelSelectionScreenState extends ConsumerState<FitnessLevelSelect
                               )
                             ],
                           ),
-                          child: Text(
-                            option,
-                            style: GoogleFonts.poppins(
-                              color: isSelected ? FTColors.textPrimary : Colors.black87,
-                              fontSize: 16,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                option,
+                                style: GoogleFonts.poppins(
+                                  color: isSelected ? FTColors.textPrimary : Colors.black87,
+                                  fontSize: 16,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                ),
+                              ),
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isSelected ? FTColors.yellow : (isSelected ? FTColors.textPrimary : Colors.black26),
+                                    width: 2,
+                                  ),
+                                  color: isSelected ? FTColors.yellow : Colors.transparent,
+                                ),
+                                child: isSelected
+                                    ? const Icon(Icons.check, size: 16, color: FTColors.navy)
+                                    : null,
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -174,7 +202,7 @@ class _FitnessLevelSelectionScreenState extends ConsumerState<FitnessLevelSelect
                     child: ElevatedButton(
                       onPressed: _selectedLevel != null ? () {
                          ref.read(onboardingProvider.notifier).setFitnessLevel(_selectedLevel!);
-                         context.go('/walking-selection');
+                         context.push('/walking-selection');
                       } : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,

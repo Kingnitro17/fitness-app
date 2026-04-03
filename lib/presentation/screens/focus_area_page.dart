@@ -95,7 +95,7 @@ class _FocusAreaPageState extends ConsumerState<FocusAreaPage> {
                           ),
                         ),
                       ),
-                      _buildProgressTracker(6, 6),
+                      _buildProgressTracker(6, 21),
                     ],
                   ),
                 ),
@@ -242,12 +242,12 @@ class _FocusAreaPageState extends ConsumerState<FocusAreaPage> {
                   color: isSelected ? Colors.transparent : Colors.grey.withOpacity(0.5),
                   width: 2,
                 ),
-                color: isSelected ? FTColors.blue : Colors.transparent,
-              ),
-              child: isSelected 
-                  ? const Icon(Icons.check, color: Colors.white, size: 16)
-                  : null,
+              color: isSelected ? FTColors.yellow : Colors.transparent,
             ),
+            child: isSelected 
+                ? const Icon(Icons.check, color: FTColors.navy, size: 16)
+                : null,
+          ),
           ],
         ),
       ),

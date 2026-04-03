@@ -46,7 +46,7 @@ class _GenderSelectionPageState extends ConsumerState<GenderSelectionPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       const SizedBox(width: 44), // alignment spacer
-                      _buildProgressTracker(1, 6),
+                      _buildProgressTracker(1, 21),
                     ],
                   ),
                 ),
@@ -290,10 +290,10 @@ class _GenderSelectionPageState extends ConsumerState<GenderSelectionPage> {
                   width: 26,
                   height: 26,
                   decoration: const BoxDecoration(
-                    color: FTColors.blue,
+                    color: FTColors.yellow,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.check, color: Colors.white, size: 16),
+                  child: const Icon(Icons.check, color: FTColors.navy, size: 16),
                 ),
               ),
           ],

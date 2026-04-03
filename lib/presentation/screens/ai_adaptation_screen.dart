@@ -4,30 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/theme/ft_colors.dart';
 
-class AiAdaptationScreen extends StatefulWidget {
+class AiAdaptationScreen extends StatelessWidget {
   const AiAdaptationScreen({super.key});
-
-  @override
-  State<AiAdaptationScreen> createState() => _AiAdaptationScreenState();
-}
-
-class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTickerProviderStateMixin {
-  late AnimationController _rotationController;
-
-  @override
-  void initState() {
-    super.initState();
-    _rotationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 15),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _rotationController.dispose();
-    super.dispose();
-  }
 
   Widget _buildProgressTracker(int step, int total) {
     return Stack(
@@ -53,14 +31,27 @@ class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTick
       backgroundColor: FTColors.navy,
       body: Stack(
         children: [
+          // Background glow effects
           Positioned(
-            top: -100, right: -100,
+            top: -150, right: -150,
+            child: Container(
+              width: 400, height: 400,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [FTColors.blue.withOpacity(0.12), Colors.transparent],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -100, left: -100,
             child: Container(
               width: 300, height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
-                  colors: [FTColors.blue.withOpacity(0.15), Colors.transparent],
+                  colors: [FTColors.blue.withOpacity(0.08), Colors.transparent],
                 ),
               ),
             ),
@@ -70,13 +61,20 @@ class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTick
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Header
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                        onTap: () => context.pop(),
+                        onTap: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/help-life-screen');
+                          }
+                        },
                         child: Container(
                           width: 44,
                           height: 44,
@@ -90,11 +88,12 @@ class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTick
                           ),
                         ),
                       ),
-                      _buildProgressTracker(11, 11),
+                      _buildProgressTracker(16, 21),
                     ],
                   ),
                 ),
 
+                // Title
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: RichText(
@@ -117,59 +116,77 @@ class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTick
                   ),
                 ),
                 
-                Expanded(
-                  child: Center(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Background glow
-                        Container(
-                          width: 250,
-                          height: 250,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withOpacity(0.02),
-                            boxShadow: [
-                              BoxShadow(
-                                color: FTColors.blue.withOpacity(0.05),
-                                blurRadius: 40,
-                                spreadRadius: 10,
+                const SizedBox(height: 50),
+                
+                // Professional Static Grid Layout
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 30),
+                  child: Column(
+                    children: [
+                      // Top row - 3 icons
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _buildGridIcon('assets/icons/fire.svg', 'Burn'),
+                          _buildGridIcon('assets/icons/timer.svg', 'Track'),
+                          _buildGridIcon('assets/icons/heartbeat.svg', 'Health'),
+                        ],
+                      ),
+                      const SizedBox(height: 30),
+                      // Middle row - Central Image with 2 icons on sides
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildGridIcon('assets/icons/robot.svg', 'AI Logic'),
+                          const SizedBox(width: 30),
+                          // Enlarge Center Bot Image
+                          Container(
+                            width: 220,
+                            height: 220,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: FTColors.blue.withOpacity(0.4),
+                                  blurRadius: 50,
+                                  spreadRadius: 5,
+                                  offset: const Offset(0, 10),
+                                )
+                              ]
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(30.0),
+                              child: Image.asset(
+                                'assets/images/gymbot_logo.png', // Fixed path
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.smart_toy,
+                                  size: 100,
+                                  color: FTColors.blue,
+                                ),
                               ),
-                            ],
-                          ),
-                        ),
-                        
-                        // Center GymBot Logo
-                        SvgPicture.asset(
-                          'assets/images/gymbot_logo.svg',
-                          width: 150,
-                          height: 150,
-                          // If it is a line art logo
-                          colorFilter: const ColorFilter.mode(FTColors.blue, BlendMode.srcIn),
-                        ),
-                        
-                        // Rotating Icons
-                        RotationTransition(
-                          turns: _rotationController,
-                          child: SizedBox(
-                            width: 280,
-                            height: 280,
-                            child: Stack(
-                              children: [
-                                _buildOrbitIcon('assets/icons/fire.svg', Alignment.topCenter),
-                                _buildOrbitIcon('assets/icons/timer.svg', Alignment.centerRight),
-                                _buildOrbitIcon('assets/icons/robot.svg', Alignment.bottomCenter), // Replacing clipboard with robot for now since it was requested
-                                _buildOrbitIcon('assets/icons/pint-glass.svg', Alignment.bottomRight),
-                                _buildOrbitIcon('assets/icons/heartbeat.svg', Alignment.bottomLeft),
-                                _buildOrbitIcon('assets/icons/barbell.svg', Alignment.centerLeft),
-                              ],
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 30),
+                          _buildGridIcon('assets/icons/barbell.svg', 'Lift'),
+                        ],
+                      ),
+                      const SizedBox(height: 30),
+                      // Bottom row - 3 icons
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _buildGridIcon('assets/icons/pint-glass.svg', 'Hydrate'),
+                          _buildGridIcon('assets/icons/fire.svg', 'Calories'),
+                          _buildGridIcon('assets/icons/timer.svg', 'Time'),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
+                
+                const Spacer(),
                 
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -177,7 +194,7 @@ class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTick
                     'Your personalized workout plan will make sure you are making consistent progress.',
                     style: GoogleFonts.poppins(
                       color: FTColors.textSecondary,
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight: FontWeight.w500,
                       height: 1.5,
                     ),
@@ -185,10 +202,12 @@ class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTick
                   ),
                 ),
                 
+                const SizedBox(height: 24),
+                
+                // Continue Button
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
+                  child: Container(
                     height: 56,
                     decoration: BoxDecoration(
                       gradient: FTColors.blueGradient,
@@ -203,8 +222,7 @@ class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTick
                     ),
                     child: ElevatedButton(
                       onPressed: () {
-                         // Finish onboarding and go to dashboard
-                         context.go('/dashboard');
+                        context.push('/training-days');
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
@@ -232,25 +250,48 @@ class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTick
     );
   }
 
-  Widget _buildOrbitIcon(String asset, Alignment alignment) {
-    return Align(
-      alignment: alignment,
-      child: RotationTransition(
-        turns: Tween(begin: 1.0, end: 0.0).animate(_rotationController), // Counter-rotate to stay upright
-        child: Container(
-          width: 44,
-          height: 44,
-          padding: const EdgeInsets.all(10),
-          decoration: const BoxDecoration(
-            color: FTColors.blue,
+  Widget _buildGridIcon(String asset, String label) {
+    return Column(
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: FTColors.blue.withOpacity(0.12),
             shape: BoxShape.circle,
+            border: Border.all(
+              color: FTColors.blue.withOpacity(0.2),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: FTColors.blue.withOpacity(0.05),
+                blurRadius: 10,
+                spreadRadius: 2,
+              ),
+            ],
           ),
           child: SvgPicture.asset(
             asset,
-            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+            colorFilter: const ColorFilter.mode(FTColors.blue, BlendMode.srcIn),
+            placeholderBuilder: (_) => const Icon(
+              Icons.fitness_center,
+              color: FTColors.blue,
+              size: 28,
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: GoogleFonts.inter(
+            color: FTColors.textSecondary,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
     );
   }
 }

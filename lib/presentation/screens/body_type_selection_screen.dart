@@ -73,7 +73,13 @@ class _BodyTypeSelectionScreenState extends ConsumerState<BodyTypeSelectionScree
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                        onTap: () => context.pop(),
+                        onTap: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/goal-selection');
+                          }
+                        },
                         child: Container(
                           width: 44,
                           height: 44,
@@ -87,7 +93,7 @@ class _BodyTypeSelectionScreenState extends ConsumerState<BodyTypeSelectionScree
                           ),
                         ),
                       ),
-                      _buildProgressTracker(5, 6),
+                      _buildProgressTracker(5, 21),
                     ],
                   ),
                 ),
@@ -153,7 +159,7 @@ class _BodyTypeSelectionScreenState extends ConsumerState<BodyTypeSelectionScree
                     child: ElevatedButton(
                       onPressed: _selectedBodyType != null ? () {
                          ref.read(onboardingProvider.notifier).setBodyType(_selectedBodyType!);
-                         context.go('/focus-area');
+                         context.push('/focus-area');
                       } : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
@@ -251,10 +257,10 @@ class _BodyTypeSelectionScreenState extends ConsumerState<BodyTypeSelectionScree
                   width: 26,
                   height: 26,
                   decoration: const BoxDecoration(
-                    color: FTColors.blue,
+                    color: FTColors.yellow,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.check, color: Colors.white, size: 16),
+                  child: const Icon(Icons.check, color: FTColors.navy, size: 16),
                 ),
               ),
           ],

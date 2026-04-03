@@ -69,7 +69,13 @@ class _ExperienceSelectionScreenState extends ConsumerState<ExperienceSelectionS
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                        onTap: () => context.pop(),
+                        onTap: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/focus-area');
+                          }
+                        },
                         child: Container(
                           width: 44,
                           height: 44,
@@ -83,7 +89,7 @@ class _ExperienceSelectionScreenState extends ConsumerState<ExperienceSelectionS
                           ),
                         ),
                       ),
-                      _buildProgressTracker(7, 11),
+                      _buildProgressTracker(7, 21),
                     ],
                   ),
                 ),
@@ -141,13 +147,33 @@ class _ExperienceSelectionScreenState extends ConsumerState<ExperienceSelectionS
                               )
                             ],
                           ),
-                          child: Text(
-                            option,
-                            style: GoogleFonts.poppins(
-                              color: isSelected ? FTColors.textPrimary : Colors.black87,
-                              fontSize: 16,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                option,
+                                style: GoogleFonts.poppins(
+                                  color: isSelected ? FTColors.textPrimary : Colors.black87,
+                                  fontSize: 16,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                ),
+                              ),
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isSelected ? FTColors.yellow : (isSelected ? FTColors.textPrimary : Colors.black26),
+                                    width: 2,
+                                  ),
+                                  color: isSelected ? FTColors.yellow : Colors.transparent,
+                                ),
+                                child: isSelected
+                                    ? const Icon(Icons.check, size: 16, color: FTColors.navy)
+                                    : null,
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -175,7 +201,7 @@ class _ExperienceSelectionScreenState extends ConsumerState<ExperienceSelectionS
                     child: ElevatedButton(
                       onPressed: _selectedExperience != null ? () {
                          ref.read(onboardingProvider.notifier).setExperience(_selectedExperience!);
-                         context.go('/fitness-level-selection');
+                         context.push('/fitness-level-selection');
                       } : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,

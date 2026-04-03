@@ -118,7 +118,7 @@ class _HeightSelectionScreenState extends ConsumerState<HeightSelectionScreen> {
                           ),
                         ),
                       ),
-                      _buildProgressTracker(3, 6),
+                      _buildProgressTracker(5, 15),
                     ],
                   ),
                 ),

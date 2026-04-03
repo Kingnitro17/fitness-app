@@ -68,7 +68,13 @@ class _WalkingSelectionScreenState extends ConsumerState<WalkingSelectionScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                        onTap: () => context.pop(),
+                        onTap: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/fitness-level-selection');
+                          }
+                        },
                         child: Container(
                           width: 44,
                           height: 44,
@@ -82,7 +88,7 @@ class _WalkingSelectionScreenState extends ConsumerState<WalkingSelectionScreen>
                           ),
                         ),
                       ),
-                      _buildProgressTracker(9, 11),
+                      _buildProgressTracker(9, 21),
                     ],
                   ),
                 ),
@@ -140,13 +146,33 @@ class _WalkingSelectionScreenState extends ConsumerState<WalkingSelectionScreen>
                               )
                             ],
                           ),
-                          child: Text(
-                            option,
-                            style: GoogleFonts.poppins(
-                              color: isSelected ? FTColors.textPrimary : Colors.black87,
-                              fontSize: 16,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                            ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                option,
+                                style: GoogleFonts.poppins(
+                                  color: isSelected ? FTColors.textPrimary : Colors.black87,
+                                  fontSize: 16,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                                ),
+                              ),
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isSelected ? FTColors.yellow : (isSelected ? FTColors.textPrimary : Colors.black26),
+                                    width: 2,
+                                  ),
+                                  color: isSelected ? FTColors.yellow : Colors.transparent,
+                                ),
+                                child: isSelected
+                                    ? const Icon(Icons.check, size: 16, color: FTColors.navy)
+                                    : null,
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -174,7 +200,7 @@ class _WalkingSelectionScreenState extends ConsumerState<WalkingSelectionScreen>
                     child: ElevatedButton(
                       onPressed: _selectedWalking != null ? () {
                          ref.read(onboardingProvider.notifier).setWalkingHours(_selectedWalking!);
-                         context.go('/knee-pain-selection');
+                         context.push('/knee-pain-selection');
                       } : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,

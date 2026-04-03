@@ -113,7 +113,7 @@ class _AgeSelectionScreenState extends ConsumerState<AgeSelectionScreen> {
                           ),
                         ),
                       ),
-                      _buildProgressTracker(2, 6),
+                      _buildProgressTracker(2, 21),
                     ],
                   ),
                 ),

@@ -28,7 +28,17 @@ import 'presentation/screens/fitness_level_selection_screen.dart';
 import 'presentation/screens/experience_selection_screen.dart';
 import 'presentation/screens/walking_selection_screen.dart';
 import 'presentation/screens/knee_pain_selection_screen.dart';
+import 'presentation/screens/bad_habits_selection_screen.dart';
+import 'presentation/screens/sleep_selection_screen.dart';
+import 'presentation/screens/motivation_selection_screen.dart';
+import 'presentation/screens/help_life_screen.dart';
 import 'presentation/screens/ai_adaptation_screen.dart';
+import 'presentation/screens/training_days_screen.dart';
+import 'presentation/screens/nutrition_choices_screen.dart';
+import 'presentation/screens/food_type_selection_screen.dart';
+import 'presentation/screens/plans_results_screen.dart';
+import 'presentation/screens/tired_lunchtime_screen.dart';
+import 'presentation/screens/name_entry_screen.dart';
 import 'features/bot/presentation/screens/fitness_bot_screen.dart';
 import 'features/workouts/presentation/screens/workout_generator_screen.dart';
 import 'features/progress/presentation/screens/progress_tracking_screen.dart';
@@ -151,8 +161,48 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const KneePainSelectionScreen(),
       ),
       GoRoute(
+        path: '/bad-habits-selection',
+        builder: (context, state) => const BadHabitsSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/sleep-selection',
+        builder: (context, state) => const SleepSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/motivation-selection',
+        builder: (context, state) => const MotivationSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/help-life-screen',
+        builder: (context, state) => const HelpLifeScreen(),
+      ),
+      GoRoute(
+        path: '/name-entry',
+        builder: (context, state) => const NameEntryScreen(),
+      ),
+      GoRoute(
         path: '/ai-adaptation',
         builder: (context, state) => const AiAdaptationScreen(),
+      ),
+      GoRoute(
+        path: '/training-days',
+        builder: (context, state) => const TrainingDaysScreen(),
+      ),
+      GoRoute(
+        path: '/nutrition-choices',
+        builder: (context, state) => const NutritionChoicesScreen(),
+      ),
+      GoRoute(
+        path: '/food-type-selection',
+        builder: (context, state) => const FoodTypeSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/plans-results',
+        builder: (context, state) => const PlansResultsScreen(),
+      ),
+      GoRoute(
+        path: '/tired-lunchtime',
+        builder: (context, state) => const TiredLunchtimeScreen(),
       ),
       GoRoute(
         path: '/fitness-bot',

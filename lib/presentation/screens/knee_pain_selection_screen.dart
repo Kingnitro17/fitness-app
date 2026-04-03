@@ -67,7 +67,13 @@ class _KneePainSelectionScreenState extends ConsumerState<KneePainSelectionScree
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       GestureDetector(
-                        onTap: () => context.pop(),
+                        onTap: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go('/walking-selection');
+                          }
+                        },
                         child: Container(
                           width: 44,
                           height: 44,
@@ -81,7 +87,7 @@ class _KneePainSelectionScreenState extends ConsumerState<KneePainSelectionScree
                           ),
                         ),
                       ),
-                      _buildProgressTracker(10, 11),
+                      _buildProgressTracker(10, 15),
                     ],
                   ),
                 ),
@@ -117,8 +123,7 @@ class _KneePainSelectionScreenState extends ConsumerState<KneePainSelectionScree
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
-                          height: 72,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
                           decoration: BoxDecoration(
                             color: isSelected ? FTColors.navyCard : Colors.white,
                             borderRadius: BorderRadius.circular(16),
@@ -147,20 +152,25 @@ class _KneePainSelectionScreenState extends ConsumerState<KneePainSelectionScree
                                 option,
                                 style: GoogleFonts.poppins(
                                   color: isSelected ? FTColors.textPrimary : Colors.black87,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 16,
+                                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                                 ),
                               ),
-                              if (isSelected)
-                                Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: const BoxDecoration(
-                                    color: FTColors.blue,
-                                    shape: BoxShape.circle,
+                              Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isSelected ? FTColors.yellow : (isSelected ? FTColors.textPrimary : Colors.black26),
+                                    width: 2,
                                   ),
-                                  child: const Icon(Icons.check, color: Colors.white, size: 16),
+                                  color: isSelected ? FTColors.yellow : Colors.transparent,
                                 ),
+                                child: isSelected
+                                    ? const Icon(Icons.check, size: 16, color: FTColors.navy)
+                                    : null,
+                              ),
                             ],
                           ),
                         ),
@@ -189,7 +199,7 @@ class _KneePainSelectionScreenState extends ConsumerState<KneePainSelectionScree
                     child: ElevatedButton(
                       onPressed: _selectedOption != null ? () {
                          ref.read(onboardingProvider.notifier).setKneePain(_selectedOption!);
-                         context.go('/ai-adaptation');
+                         context.push('/bad-habits-selection');
                       } : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,

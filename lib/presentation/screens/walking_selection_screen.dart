@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../../core/theme/ft_colors.dart';
+import '../providers/onboarding_provider.dart';
+
+class WalkingSelectionScreen extends ConsumerStatefulWidget {
+  const WalkingSelectionScreen({super.key});
+
+  @override
+  ConsumerState<WalkingSelectionScreen> createState() => _WalkingSelectionScreenState();
+}
+
+class _WalkingSelectionScreenState extends ConsumerState<WalkingSelectionScreen> {
+  String? _selectedWalking;
+
+  final List<String> _options = [
+    'More than 2 hours',
+    '1-2 hours',
+    'Less than 1 hour',
+  ];
+
+  Widget _buildProgressTracker(int step, int total) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: CircularProgressIndicator(
+            value: step / total,
+            strokeWidth: 3,
+            backgroundColor: FTColors.navyBorder.withOpacity(0.3),
+            valueColor: const AlwaysStoppedAnimation<Color>(FTColors.blue),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: FTColors.navy,
+      body: Stack(
+        children: [
+          Positioned(
+            top: -100, right: -100,
+            child: Container(
+              width: 300, height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [FTColors.blue.withOpacity(0.15), Colors.transparent],
+                ),
+              ),
+            ),
+          ),
+          
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.pop(),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: FTColors.glassNavy(0.5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.only(left: 6.0),
+                            child: Icon(Icons.arrow_back_ios, color: FTColors.textPrimary, size: 20),
+                          ),
+                        ),
+                      ),
+                      _buildProgressTracker(9, 11),
+                    ],
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'How much do you walk daily?',
+                    style: GoogleFonts.poppins(
+                      color: FTColors.textPrimary,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+                
+                const SizedBox(height: 32),
+                
+                Expanded(
+                  child: ListView.separated(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    itemCount: _options.length,
+                    separatorBuilder: (context, index) => const SizedBox(height: 16),
+                    itemBuilder: (context, index) {
+                      final option = _options[index];
+                      final isSelected = _selectedWalking == option;
+                      
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() => _selectedWalking = option);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
+                          decoration: BoxDecoration(
+                            color: isSelected ? FTColors.navyCard : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isSelected ? FTColors.blue : Colors.transparent,
+                              width: 2,
+                            ),
+                            boxShadow: isSelected ? [
+                              BoxShadow(
+                                color: FTColors.blue.withOpacity(0.25),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              )
+                            ] : [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              )
+                            ],
+                          ),
+                          child: Text(
+                            option,
+                            style: GoogleFonts.poppins(
+                              color: isSelected ? FTColors.textPrimary : Colors.black87,
+                              fontSize: 16,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: _selectedWalking != null ? FTColors.blueGradient : null,
+                      color: _selectedWalking != null ? null : FTColors.navyCard,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: _selectedWalking != null ? [
+                        BoxShadow(
+                          color: FTColors.blue.withOpacity(0.4),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        )
+                      ] : [],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: _selectedWalking != null ? () {
+                         ref.read(onboardingProvider.notifier).setWalkingHours(_selectedWalking!);
+                         context.go('/knee-pain-selection');
+                      } : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        disabledForegroundColor: FTColors.textSecondary,
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(
+                          color: _selectedWalking != null ? Colors.white : FTColors.textSecondary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

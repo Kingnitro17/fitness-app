@@ -25,6 +25,10 @@ import 'presentation/screens/age_selection_screen.dart';
 import 'presentation/screens/height_selection_screen.dart';
 import 'presentation/screens/body_type_selection_screen.dart';
 import 'presentation/screens/fitness_level_selection_screen.dart';
+import 'presentation/screens/experience_selection_screen.dart';
+import 'presentation/screens/walking_selection_screen.dart';
+import 'presentation/screens/knee_pain_selection_screen.dart';
+import 'presentation/screens/ai_adaptation_screen.dart';
 import 'features/bot/presentation/screens/fitness_bot_screen.dart';
 import 'features/workouts/presentation/screens/workout_generator_screen.dart';
 import 'features/progress/presentation/screens/progress_tracking_screen.dart';
@@ -133,6 +137,22 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/fitness-level-selection',
         builder: (context, state) => const FitnessLevelSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/experience-selection',
+        builder: (context, state) => const ExperienceSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/walking-selection',
+        builder: (context, state) => const WalkingSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/knee-pain-selection',
+        builder: (context, state) => const KneePainSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/ai-adaptation',
+        builder: (context, state) => const AiAdaptationScreen(),
       ),
       GoRoute(
         path: '/fitness-bot',

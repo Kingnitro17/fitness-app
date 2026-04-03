@@ -163,8 +163,7 @@ class _FocusAreaPageState extends ConsumerState<FocusAreaPage> {
                     ),
                     child: ElevatedButton(
                       onPressed: focusAreas.isNotEmpty ? () {
-                         // Next screen, perhaps loading to dashboard
-                         context.go('/landing');
+                         context.go('/experience-selection');
                       } : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,

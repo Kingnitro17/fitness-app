@@ -111,4 +111,5 @@ flutter:
   generate: true  # For l10n
   assets:
     - assets/images/
+    - assets/icons/
     - assets/exercises/  # WebP/GIFs for exercises

@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:lottie/lottie.dart';
-import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
-import '../../features/profile/domain/entities/user_profile.dart';
-import '../../core/theme/app_colors.dart';
-import '../widgets/onboarding/gradient_button.dart';
+import '../../core/theme/ft_colors.dart';
+import '../providers/onboarding_provider.dart';
 
 class FitnessLevelSelectionScreen extends ConsumerStatefulWidget {
   const FitnessLevelSelectionScreen({super.key});
@@ -15,271 +12,194 @@ class FitnessLevelSelectionScreen extends ConsumerStatefulWidget {
   ConsumerState<FitnessLevelSelectionScreen> createState() => _FitnessLevelSelectionScreenState();
 }
 
-class _FitnessLevelSelectionScreenState extends ConsumerState<FitnessLevelSelectionScreen>
-    with TickerProviderStateMixin {
-  late AnimationController _lottieController;
-  late AnimationController _fadeController;
-  FitnessLevel? selectedFitnessLevel;
-  
-  @override
-  void initState() {
-    super.initState();
-    _lottieController = AnimationController(vsync: this, duration: const Duration(seconds: 3));
-    _fadeController = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-    _fadeController.forward();
-    _lottieController.repeat();
-  }
+class _FitnessLevelSelectionScreenState extends ConsumerState<FitnessLevelSelectionScreen> {
+  String? _selectedLevel;
 
-  @override
-  void dispose() {
-    _lottieController.dispose();
-    _fadeController.dispose();
-    super.dispose();
+  final List<String> _options = [
+    'I\'m very fit',
+    'I\'m fit',
+    'I\'m not very fit',
+  ];
+
+  Widget _buildProgressTracker(int step, int total) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: CircularProgressIndicator(
+            value: step / total,
+            strokeWidth: 3,
+            backgroundColor: FTColors.navyBorder.withOpacity(0.3),
+            valueColor: const AlwaysStoppedAnimation<Color>(FTColors.blue),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1A1A2E),
-              Color(0xFF16213E),
-              Color(0xFF0F3460),
-            ],
+      backgroundColor: FTColors.navy,
+      body: Stack(
+        children: [
+          Positioned(
+            top: -100, right: -100,
+            child: Container(
+              width: 300, height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [FTColors.blue.withOpacity(0.15), Colors.transparent],
+                ),
+              ),
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
+          
+          SafeArea(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Progress Indicator
-                Row(
-                  children: [
-                    Expanded(
-                      child: LinearProgressIndicator(
-                        value: 0.5,
-                        backgroundColor: Colors.white.withOpacity(0.2),
-                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Text(
-                      '50%',
-                      style: GoogleFonts.inter(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                
-                const SizedBox(height: 40),
-                
-                // Lottie Animation
-                Expanded(
-                  flex: 1,
-                  child: Center(
-                    child: Lottie.network(
-                      'https://assets2.lottiefiles.com/packages/lf20_t9gkkxdw.json',
-                      controller: _lottieController,
-                      height: 150,
-                    ),
-                  ),
-                ),
-                
-                // Title
-                Text(
-                  'What\'s your fitness level?',
-                  style: GoogleFonts.poppins(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                
-                const SizedBox(height: 12),
-                
-                Text(
-                  'Be honest - this helps us customize your workout intensity',
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                
-                const SizedBox(height: 30),
-                
-                // Fitness Level Options
-                Expanded(
-                  flex: 3,
-                  child: AnimationLimiter(
-                    child: Column(
-                      children: AnimationConfiguration.toStaggeredList(
-                        duration: const Duration(milliseconds: 375),
-                        childAnimationBuilder: (child) => SlideAnimation(
-                          verticalOffset: 50.0,
-                          child: FadeInAnimation(child: child),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.pop(),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: FTColors.glassNavy(0.5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.only(left: 6.0),
+                            child: Icon(Icons.arrow_back_ios, color: FTColors.textPrimary, size: 20),
+                          ),
                         ),
-                        children: FitnessLevel.values.map((level) {
-                          final isSelected = selectedFitnessLevel == level;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  selectedFitnessLevel = level;
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(20),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  gradient: isSelected
-                                      ? const LinearGradient(
-                                          colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
-                                        )
-                                      : LinearGradient(
-                                          colors: [
-                                            Colors.white.withOpacity(0.1),
-                                            Colors.white.withOpacity(0.05),
-                                          ],
-                                        ),
-                                  border: Border.all(
-                                    color: isSelected
-                                        ? Colors.transparent
-                                        : Colors.white.withOpacity(0.2),
-                                    width: 2,
-                                  ),
-                                  boxShadow: [
-                                    if (isSelected)
-                                      BoxShadow(
-                                        color: AppColors.primary.withOpacity(0.4),
-                                        blurRadius: 20,
-                                        offset: const Offset(0, 10),
-                                      ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    // Level Icon
-                                    Container(
-                                      width: 50,
-                                      height: 50,
-                                      decoration: BoxDecoration(
-                                        color: isSelected
-                                            ? Colors.white.withOpacity(0.3)
-                                            : Colors.white.withOpacity(0.1),
-                                        borderRadius: BorderRadius.circular(25),
-                                      ),
-                                      child: Icon(
-                                        _getFitnessLevelIcon(level),
-                                        color: Colors.white,
-                                        size: 24,
-                                      ),
-                                    ),
-                                    
-                                    const SizedBox(width: 16),
-                                    
-                                    // Level Info
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            level.displayName,
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            _getFitnessLevelDescription(level),
-                                            style: GoogleFonts.inter(
-                                              fontSize: 14,
-                                              color: Colors.white.withOpacity(0.7),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    
-                                    // Selection Indicator
-                                    if (isSelected)
-                                      Container(
-                                        width: 24,
-                                        height: 24,
-                                        decoration: const BoxDecoration(
-                                          color: Colors.white,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.check,
-                                          color: Color(0xFF667EEA),
-                                          size: 16,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
                       ),
+                      _buildProgressTracker(8, 11),
+                    ],
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'How fit are you?',
+                    style: GoogleFonts.poppins(
+                      color: FTColors.textPrimary,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      height: 1.2,
                     ),
                   ),
                 ),
                 
-                const SizedBox(height: 20),
+                const SizedBox(height: 32),
                 
-                // Continue Button
-                GradientButton(
-                  text: 'Continue',
-                  onPressed: selectedFitnessLevel != null
-                      ? () {
-                          context.push('/goal-selection');
-                        }
-                      : null,
+                Expanded(
+                  child: ListView.separated(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    itemCount: _options.length,
+                    separatorBuilder: (context, index) => const SizedBox(height: 16),
+                    itemBuilder: (context, index) {
+                      final option = _options[index];
+                      final isSelected = _selectedLevel == option;
+                      
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() => _selectedLevel = option);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
+                          decoration: BoxDecoration(
+                            color: isSelected ? FTColors.navyCard : Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isSelected ? FTColors.blue : Colors.transparent,
+                              width: 2,
+                            ),
+                            boxShadow: isSelected ? [
+                              BoxShadow(
+                                color: FTColors.blue.withOpacity(0.25),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              )
+                            ] : [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              )
+                            ],
+                          ),
+                          child: Text(
+                            option,
+                            style: GoogleFonts.poppins(
+                              color: isSelected ? FTColors.textPrimary : Colors.black87,
+                              fontSize: 16,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: _selectedLevel != null ? FTColors.blueGradient : null,
+                      color: _selectedLevel != null ? null : FTColors.navyCard,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: _selectedLevel != null ? [
+                        BoxShadow(
+                          color: FTColors.blue.withOpacity(0.4),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        )
+                      ] : [],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: _selectedLevel != null ? () {
+                         ref.read(onboardingProvider.notifier).setFitnessLevel(_selectedLevel!);
+                         context.go('/walking-selection');
+                      } : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        disabledForegroundColor: FTColors.textSecondary,
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(
+                          color: _selectedLevel != null ? Colors.white : FTColors.textSecondary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
-  }
-
-  IconData _getFitnessLevelIcon(FitnessLevel level) {
-    switch (level) {
-      case FitnessLevel.beginner:
-        return Icons.emoji_events_outlined;
-      case FitnessLevel.intermediate:
-        return Icons.star_outline;
-      case FitnessLevel.advanced:
-        return Icons.military_tech;
-      case FitnessLevel.elite:
-        return Icons.workspace_premium;
-    }
-  }
-
-  String _getFitnessLevelDescription(FitnessLevel level) {
-    switch (level) {
-      case FitnessLevel.beginner:
-        return 'Just starting your fitness journey';
-      case FitnessLevel.intermediate:
-        return 'Consistent with some experience';
-      case FitnessLevel.advanced:
-        return 'Experienced and knowledgeable';
-      case FitnessLevel.elite:
-        return 'Professional level athlete';
-    }
   }
 }

@@ -7,6 +7,10 @@ class OnboardingState {
   final String goal;
   final String bodyType;
   final List<String> focusAreas;
+  final String experience;
+  final String fitnessLevel;
+  final String walkingHours;
+  final String kneePain;
 
   OnboardingState({
     this.gender = '',
@@ -15,6 +19,10 @@ class OnboardingState {
     this.goal = '',
     this.bodyType = '',
     this.focusAreas = const [],
+    this.experience = '',
+    this.fitnessLevel = '',
+    this.walkingHours = '',
+    this.kneePain = '',
   });
 
   OnboardingState copyWith({
@@ -24,6 +32,10 @@ class OnboardingState {
     String? goal,
     String? bodyType,
     List<String>? focusAreas,
+    String? experience,
+    String? fitnessLevel,
+    String? walkingHours,
+    String? kneePain,
   }) {
     return OnboardingState(
       gender: gender ?? this.gender,
@@ -32,6 +44,10 @@ class OnboardingState {
       goal: goal ?? this.goal,
       bodyType: bodyType ?? this.bodyType,
       focusAreas: focusAreas ?? this.focusAreas,
+      experience: experience ?? this.experience,
+      fitnessLevel: fitnessLevel ?? this.fitnessLevel,
+      walkingHours: walkingHours ?? this.walkingHours,
+      kneePain: kneePain ?? this.kneePain,
     );
   }
 }
@@ -55,4 +71,8 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       state = state.copyWith(focusAreas: [...state.focusAreas, f]);
     }
   }
+  void setExperience(String e) => state = state.copyWith(experience: e);
+  void setFitnessLevel(String f) => state = state.copyWith(fitnessLevel: f);
+  void setWalkingHours(String w) => state = state.copyWith(walkingHours: w);
+  void setKneePain(String k) => state = state.copyWith(kneePain: k);
 }

@@ -320,8 +320,23 @@
       ]
     },
     {
+      "name": "animated_text_kit",
+      "version": "4.3.0",
+      "dependencies": [
+        "characters",
+        "flutter"
+      ]
+    },
+    {
       "name": "shimmer",
       "version": "3.0.0",
+      "dependencies": [
+        "flutter"
+      ]
+    },
+    {
+      "name": "carousel_slider",
+      "version": "5.1.2",
       "dependencies": [
         "flutter"
       ]
@@ -1406,6 +1421,11 @@
       ]
     },
     {
+      "name": "characters",
+      "version": "1.4.1",
+      "dependencies": []
+    },
+    {
       "name": "wakelock_plus",
       "version": "1.5.1",
       "dependencies": [
@@ -2095,11 +2115,6 @@
       ]
     },
     {
-      "name": "characters",
-      "version": "1.4.1",
-      "dependencies": []
-    },
-    {
       "name": "term_glyph",
       "version": "1.2.2",
       "dependencies": []
@@ -2704,21 +2719,6 @@
       "version": "1.0.0",
       "dependencies": [
         "fixnum"
-      ]
-    },
-    {
-      "name": "animated_text_kit",
-      "version": "4.3.0",
-      "dependencies": [
-        "characters",
-        "flutter"
-      ]
-    },
-    {
-      "name": "carousel_slider",
-      "version": "5.1.2",
-      "dependencies": [
-        "flutter"
       ]
     }
   ],

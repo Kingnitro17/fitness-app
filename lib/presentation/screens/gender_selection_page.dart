@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/ft_colors.dart';
+import '../providers/onboarding_provider.dart';
 
 class GenderSelectionPage extends ConsumerStatefulWidget {
   const GenderSelectionPage({super.key});
@@ -33,24 +34,23 @@ class _GenderSelectionPageState extends ConsumerState<GenderSelectionPage> {
               ),
             ),
           ),
-          Positioned(
-            bottom: -50, left: -100,
-            child: Container(
-              width: 300, height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [FTColors.yellow.withOpacity(0.1), Colors.transparent],
-                ),
-              ),
-            ),
-          ),
           
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 48),
+                // Nav & Progress
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox(width: 44), // alignment spacer
+                      _buildProgressTracker(1, 6),
+                    ],
+                  ),
+                ),
+
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Column(
@@ -85,7 +85,7 @@ class _GenderSelectionPageState extends ConsumerState<GenderSelectionPage> {
                     physics: const BouncingScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     children: [
-                      _buildGenderCard('Female', 'assets/images/felmale.png'),
+                      _buildGenderCard('Female', 'assets/images/female.png'),
                       const SizedBox(height: 16),
                       _buildGenderCard('Male', 'assets/images/male.png'),
                       const SizedBox(height: 16),
@@ -98,6 +98,49 @@ class _GenderSelectionPageState extends ConsumerState<GenderSelectionPage> {
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     children: [
+                      // Continue Button
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        width: double.infinity,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          gradient: _selectedGender != null ? FTColors.blueGradient : null,
+                          color: _selectedGender != null ? null : FTColors.navyCard,
+                          borderRadius: BorderRadius.circular(30),
+                          boxShadow: _selectedGender != null ? [
+                            BoxShadow(
+                              color: FTColors.blue.withOpacity(0.4),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
+                            )
+                          ] : [],
+                        ),
+                        child: ElevatedButton(
+                          onPressed: _selectedGender != null ? () {
+                            ref.read(onboardingProvider.notifier).setGender(_selectedGender!);
+                            context.go('/age-selection');
+                          } : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            disabledForegroundColor: FTColors.textSecondary,
+                          ),
+                          child: Text(
+                            'Continue',
+                            style: GoogleFonts.poppins(
+                              color: _selectedGender != null ? Colors.white : FTColors.textSecondary,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 24),
+                      
                       Text(
                         'Already have an account?',
                         style: GoogleFonts.inter(
@@ -106,6 +149,7 @@ class _GenderSelectionPageState extends ConsumerState<GenderSelectionPage> {
                         ),
                       ),
                       const SizedBox(height: 12),
+                      
                       Container(
                         width: double.infinity,
                         height: 56,
@@ -126,6 +170,7 @@ class _GenderSelectionPageState extends ConsumerState<GenderSelectionPage> {
                             foregroundColor: FTColors.textPrimary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(30),
+                              side: BorderSide(color: FTColors.navyBorder),
                             ),
                             elevation: 0,
                           ),
@@ -149,16 +194,38 @@ class _GenderSelectionPageState extends ConsumerState<GenderSelectionPage> {
     );
   }
 
+  Widget _buildProgressTracker(int step, int total) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: CircularProgressIndicator(
+            value: step / total,
+            strokeWidth: 3,
+            backgroundColor: FTColors.navyBorder,
+            valueColor: const AlwaysStoppedAnimation<Color>(FTColors.blue),
+          ),
+        ),
+        Text(
+          '$step',
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildGenderCard(String label, String? assetPath) {
     final isSelected = _selectedGender == label;
     
     return GestureDetector(
       onTap: () {
         setState(() => _selectedGender = label);
-        // Navigate automatically after short delay to mimic standard onboarding flow
-        Future.delayed(const Duration(milliseconds: 300), () {
-          if (mounted) context.go('/age-selection');
-        });
       },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),

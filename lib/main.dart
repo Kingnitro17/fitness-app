@@ -22,6 +22,7 @@ import 'presentation/screens/gender_selection_page.dart';
 import 'presentation/screens/goal_selection_page.dart';
 import 'presentation/screens/focus_area_page.dart';
 import 'presentation/screens/age_selection_screen.dart';
+import 'presentation/screens/height_selection_screen.dart';
 import 'presentation/screens/body_type_selection_screen.dart';
 import 'presentation/screens/fitness_level_selection_screen.dart';
 import 'features/bot/presentation/screens/fitness_bot_screen.dart';
@@ -120,6 +121,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/age-selection',
         builder: (context, state) => const AgeSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/height-selection',
+        builder: (context, state) => const HeightSelectionScreen(),
       ),
       GoRoute(
         path: '/body-type-selection',

@@ -1,9 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/theme/ft_colors.dart';
+import '../providers/onboarding_provider.dart';
 
 class AgeSelectionScreen extends ConsumerStatefulWidget {
   const AgeSelectionScreen({super.key});
@@ -13,26 +14,61 @@ class AgeSelectionScreen extends ConsumerStatefulWidget {
 }
 
 class _AgeSelectionScreenState extends ConsumerState<AgeSelectionScreen> {
-  String _agePattern = "";
+  final TextEditingController _ageController = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
 
-  void _onKeyPress(String key) {
-    setState(() {
-      if (key == "⌫") {
-        if (_agePattern.isNotEmpty) {
-          _agePattern = _agePattern.substring(0, _agePattern.length - 1);
-        }
-      } else {
-        if (_agePattern.length < 2) {
-          _agePattern += key;
-        }
+  @override
+  void initState() {
+    super.initState();
+    // Rebuild when text changes to validate
+    _ageController.addListener(() => setState(() {}));
+    
+    // Auto-focus keyboard after transition
+    Future.delayed(const Duration(milliseconds: 400), () {
+      if (mounted) {
+        _focusNode.requestFocus();
       }
     });
   }
 
   @override
+  void dispose() {
+    _ageController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  Widget _buildProgressTracker(int step, int total) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: CircularProgressIndicator(
+            value: step / total,
+            strokeWidth: 3,
+            backgroundColor: FTColors.navyBorder,
+            valueColor: const AlwaysStoppedAnimation<Color>(FTColors.blue),
+          ),
+        ),
+        Text(
+          '$step',
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final intAge = int.tryParse(_agePattern) ?? 0;
-    final isValid = _agePattern.isNotEmpty && intAge >= 10 && intAge <= 99;
+    final ageText = _ageController.text;
+    final intAge = int.tryParse(ageText) ?? 0;
+    final isValid = ageText.isNotEmpty && intAge >= 10 && intAge <= 99;
 
     return Scaffold(
       backgroundColor: FTColors.navy,
@@ -59,20 +95,26 @@ class _AgeSelectionScreenState extends ConsumerState<AgeSelectionScreen> {
                 // Top Nav
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: () => context.pop(),
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: FTColors.glassNavy(0.5),
-                          shape: BoxShape.circle,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.pop(),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: FTColors.glassNavy(0.5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.only(left: 6.0),
+                            child: Icon(Icons.arrow_back_ios, color: FTColors.textPrimary, size: 20),
+                          ),
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new, color: FTColors.textPrimary, size: 20),
                       ),
-                    ),
+                      _buildProgressTracker(2, 6),
+                    ],
                   ),
                 ),
 
@@ -94,19 +136,55 @@ class _AgeSelectionScreenState extends ConsumerState<AgeSelectionScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          _agePattern.isEmpty ? '0' : _agePattern,
-                          style: GoogleFonts.poppins(
-                            color: _agePattern.isEmpty ? FTColors.textSecondary.withOpacity(0.3) : FTColors.textPrimary,
-                            fontSize: 100,
-                            height: 1,
-                            fontWeight: FontWeight.w800,
-                            shadows: isValid ? [
-                              Shadow(
-                                color: FTColors.blue.withOpacity(0.5),
-                                blurRadius: 30,
-                              )
-                            ] : [],
+                        // Stack to overlay the textfield properly
+                        SizedBox(
+                          height: 120,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              if (ageText.isEmpty)
+                                Text(
+                                  '0',
+                                  style: GoogleFonts.poppins(
+                                    color: FTColors.textSecondary.withOpacity(0.3),
+                                    fontSize: 100,
+                                    height: 1,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              IntrinsicWidth(
+                                child: TextField(
+                                  controller: _ageController,
+                                  focusNode: _focusNode,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    LengthLimitingTextInputFormatter(2),
+                                  ],
+                                  textAlign: TextAlign.center,
+                                  cursorColor: FTColors.blue,
+                                  cursorWidth: 3,
+                                  cursorHeight: 90,
+                                  style: GoogleFonts.poppins(
+                                    color: FTColors.textPrimary,
+                                    fontSize: 100,
+                                    height: 1,
+                                    fontWeight: FontWeight.w800,
+                                    shadows: isValid ? [
+                                      Shadow(
+                                        color: FTColors.blue.withOpacity(0.5),
+                                        blurRadius: 30,
+                                      )
+                                    ] : [],
+                                  ),
+                                  decoration: const InputDecoration(
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -125,24 +203,26 @@ class _AgeSelectionScreenState extends ConsumerState<AgeSelectionScreen> {
                 
                 // Continue Button
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
                     height: 56,
                     decoration: BoxDecoration(
-                      color: isValid ? Colors.white : FTColors.navyCard,
+                      gradient: isValid ? FTColors.blueGradient : null,
+                      color: isValid ? null : FTColors.navyCard,
                       borderRadius: BorderRadius.circular(30),
                       boxShadow: isValid ? [
                         BoxShadow(
-                          color: Colors.white.withOpacity(0.2),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+                          color: FTColors.blue.withOpacity(0.4),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
                         )
                       ] : [],
                     ),
                     child: ElevatedButton(
                       onPressed: isValid ? () {
-                         context.go('/goal-selection');
+                         ref.read(onboardingProvider.notifier).setAge(intAge);
+                         context.go('/height-selection');
                       } : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.transparent,
@@ -155,7 +235,7 @@ class _AgeSelectionScreenState extends ConsumerState<AgeSelectionScreen> {
                       child: Text(
                         'Continue',
                         style: GoogleFonts.poppins(
-                          color: isValid ? Colors.black : FTColors.textSecondary,
+                          color: isValid ? Colors.white : FTColors.textSecondary,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
@@ -163,81 +243,10 @@ class _AgeSelectionScreenState extends ConsumerState<AgeSelectionScreen> {
                     ),
                   ),
                 ),
-                
-                const SizedBox(height: 16),
-                
-                // Glassmorphic Dialpad overlay
-                Container(
-                  color: FTColors.navyCard.withOpacity(0.7),
-                  padding: const EdgeInsets.only(top: 24, bottom: 32, left: 24, right: 24),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _buildDialKey("1"), _buildDialKey("2"), _buildDialKey("3"),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _buildDialKey("4"), _buildDialKey("5"), _buildDialKey("6"),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _buildDialKey("7"), _buildDialKey("8"), _buildDialKey("9"),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _buildDialKey(""), _buildDialKey("0"), _buildDialKey("⌫"),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildDialKey(String key) {
-    if (key.isEmpty) return const SizedBox(width: 80, height: 60);
-
-    return GestureDetector(
-      onTap: () => _onKeyPress(key),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            width: 80,
-            height: 60,
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withOpacity(0.1)),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              key,
-              style: GoogleFonts.inter(
-                color: FTColors.textPrimary,
-                fontSize: 24,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

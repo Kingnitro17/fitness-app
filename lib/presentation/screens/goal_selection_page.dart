@@ -1,245 +1,260 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../core/theme/app_colors.dart';
-import '../widgets/onboarding/progress_bar.dart';
+import '../../core/theme/ft_colors.dart';
+import '../providers/onboarding_provider.dart';
 
-class GoalSelectionPage extends StatefulWidget {
+class GoalSelectionPage extends ConsumerStatefulWidget {
   const GoalSelectionPage({super.key});
 
   @override
-  State<GoalSelectionPage> createState() => _GoalSelectionPageState();
+  ConsumerState<GoalSelectionPage> createState() => _GoalSelectionPageState();
 }
 
-class _GoalSelectionPageState extends State<GoalSelectionPage> {
+class _GoalSelectionPageState extends ConsumerState<GoalSelectionPage> {
   String? _selectedGoal;
 
-  final List<Map<String, dynamic>> _goals = [
-    {'id': 'weight_loss', 'title': 'Weight Loss', 'icon': Icons.directions_run},
-    {'id': 'muscle_gain', 'title': 'Muscle Gain', 'icon': Icons.fitness_center},
-    {'id': 'flexibility', 'title': 'Flexibility', 'icon': Icons.accessibility_new},
-    {'id': 'endurance', 'title': 'Endurance', 'icon': Icons.speed},
-    {'id': 'strength', 'title': 'Strength', 'icon': Icons.bolt},
-    {'id': 'general', 'title': 'General Fitness', 'icon': Icons.favorite},
-  ];
-
-  void _selectGoal(String goalId) {
-    setState(() {
-      _selectedGoal = goalId;
-    });
+  Widget _buildProgressTracker(int step, int total) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: CircularProgressIndicator(
+            value: step / total,
+            strokeWidth: 3,
+            backgroundColor: FTColors.navyBorder,
+            valueColor: const AlwaysStoppedAnimation<Color>(FTColors.blue),
+          ),
+        ),
+        Text(
+          '$step',
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final gender = ref.watch(onboardingProvider).gender;
+    final isFemale = gender.toLowerCase() == 'female';
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F0F),
+      backgroundColor: FTColors.navy,
       body: Stack(
         children: [
-          // Background accents
+          // Background Glows
           Positioned(
-            bottom: -100,
-            left: -50,
+            top: -100, right: -100,
             child: Container(
-              width: 300,
-              height: 300,
+              width: 300, height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.blueAccent.withValues(alpha: 0.05),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.blueAccent.withValues(alpha: 0.05),
-                    blurRadius: 100,
-                    spreadRadius: 50,
-                  ),
-                ],
+                gradient: RadialGradient(
+                  colors: [FTColors.blue.withOpacity(0.15), Colors.transparent],
+                ),
               ),
             ),
           ),
+          
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 20),
-                  // Progress indicator
-                  OnboardingProgressBar(
-                    currentStep: 1,
-                    totalSteps: 5,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Nav
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.pop(),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: FTColors.glassNavy(0.5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.only(left: 6.0),
+                            child: Icon(Icons.arrow_back_ios, color: FTColors.textPrimary, size: 20),
+                          ),
+                        ),
+                      ),
+                      _buildProgressTracker(4, 6),
+                    ],
                   ),
-                  const SizedBox(height: 40),
-                  Text(
-                    "What's your main goal?",
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(
+                    'What\'s your goal?',
                     style: GoogleFonts.poppins(
+                      color: FTColors.textPrimary,
                       fontSize: 32,
                       fontWeight: FontWeight.w800,
-                      color: Colors.white,
                       height: 1.2,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    "We'll customize your training experience based on your objective.",
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      color: Colors.white.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                  Expanded(
-                    child: GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 16,
-                        mainAxisSpacing: 16,
-                        childAspectRatio: 1.1,
+                ),
+                
+                const SizedBox(height: 32),
+                
+                Expanded(
+                  child: ListView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    children: [
+                      _buildGoalCard(
+                        'Gain muscle',
+                        isFemale ? 'assets/images/febuild_muscle.png' : 'assets/images/build_muscle.png',
+                        'muscle_gain',
                       ),
-                      itemCount: _goals.length,
-                      itemBuilder: (context, index) {
-                        final goal = _goals[index];
-                        final isSelected = _selectedGoal == goal['id'];
-                        return _GoalCard(
-                          title: goal['title'],
-                          icon: goal['icon'],
-                          isSelected: isSelected,
-                          onTap: () => _selectGoal(goal['id'] as String),
-                        );
-                      },
+                      const SizedBox(height: 16),
+                      _buildGoalCard(
+                        'Lose weight',
+                        isFemale ? 'assets/images/felose_weight.png' : 'assets/images/lose_weight.png',
+                        'weight_loss',
+                      ),
+                    ],
+                  ),
+                ),
+                
+                // Continue Button
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: _selectedGoal != null ? FTColors.blueGradient : null,
+                      color: _selectedGoal != null ? null : FTColors.navyCard,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: _selectedGoal != null ? [
+                        BoxShadow(
+                          color: FTColors.blue.withOpacity(0.4),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        )
+                      ] : [],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: _selectedGoal != null ? () {
+                         ref.read(onboardingProvider.notifier).setGoal(_selectedGoal!);
+                         context.go('/body-type-selection');
+                      } : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        disabledForegroundColor: FTColors.textSecondary,
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(
+                          color: _selectedGoal != null ? Colors.white : FTColors.textSecondary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 24.0, top: 16),
-                    child: Row(
-                      children: [
-                        // Previous Button
-                        SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: ElevatedButton(
-                            onPressed: () => context.pop(),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white.withValues(alpha: 0.08),
-                              foregroundColor: Colors.white.withValues(alpha: 0.6),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                            ),
-                            child: const Icon(Icons.arrow_back, size: 20),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        // Next Button
-                        Expanded(
-                          child: SizedBox(
-                            height: 64,
-                            child: ElevatedButton(
-                              onPressed: _selectedGoal != null 
-                                  ? () => context.go('/focus-area')
-                                  : null,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFDABD13),
-                                foregroundColor: Colors.black,
-                                disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),
-                                disabledForegroundColor: Colors.white.withValues(alpha: 0.2),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                elevation: 0,
-                              ),
-                              child: Text(
-                                "NEXT",
-                                style: GoogleFonts.poppins(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 2.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class _GoalCard extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _GoalCard({
-    required this.title,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildGoalCard(String label, String assetPath, String id) {
+    final isSelected = _selectedGoal == id;
+    
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        setState(() => _selectedGoal = id);
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
+        height: 180,
         decoration: BoxDecoration(
-          color: isSelected 
-              ? AppColors.blueAccent.withValues(alpha: 0.15) 
-              : Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(24),
+          color: isSelected ? FTColors.navyCard : Colors.white,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected 
-                ? AppColors.blueAccent.withValues(alpha: 0.5) 
-                : Colors.white.withValues(alpha: 0.08),
-            width: isSelected ? 2 : 1,
+            color: isSelected ? FTColors.blue : Colors.transparent,
+            width: 2,
           ),
-          boxShadow: [
-            if (isSelected)
-              BoxShadow(
-                color: AppColors.blueAccent.withValues(alpha: 0.2),
-                blurRadius: 20,
-                spreadRadius: 2,
-              ),
+          boxShadow: isSelected ? [
+            BoxShadow(
+              color: FTColors.blue.withOpacity(0.25),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            )
+          ] : [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            )
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 32,
-                    color: isSelected ? AppColors.blueAccent : Colors.white70,
+        child: Stack(
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 24),
+                child: Text(
+                  label,
+                  style: GoogleFonts.poppins(
+                    color: isSelected ? FTColors.textPrimary : Colors.black87,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                      color: isSelected ? Colors.white : Colors.white70,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+            Align(
+              alignment: Alignment.bottomRight,
+              child: ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  bottomRight: Radius.circular(16),
+                  topRight: Radius.circular(16),
+                ),
+                child: Image.asset(
+                  assetPath,
+                  height: 180,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            if (isSelected)
+              Positioned(
+                right: 20,
+                top: 20,
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: const BoxDecoration(
+                    color: FTColors.blue,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.check, color: Colors.white, size: 16),
+                ),
+              ),
+          ],
         ),
       ),
     );

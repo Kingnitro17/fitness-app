@@ -1,257 +1,254 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../core/theme/app_colors.dart';
-import '../widgets/onboarding/progress_bar.dart';
+import '../../core/theme/ft_colors.dart';
+import '../providers/onboarding_provider.dart';
 
-class FocusAreaPage extends StatefulWidget {
+class FocusAreaPage extends ConsumerStatefulWidget {
   const FocusAreaPage({super.key});
 
   @override
-  State<FocusAreaPage> createState() => _FocusAreaPageState();
+  ConsumerState<FocusAreaPage> createState() => _FocusAreaPageState();
 }
 
-class _FocusAreaPageState extends State<FocusAreaPage> {
-  final Set<String> _selectedAreas = {};
-
-  final List<Map<String, String>> _areas = [
-    {'id': 'full_body', 'name': 'Full Body'},
-    {'id': 'arm', 'name': 'Arm'},
-    {'id': 'chest', 'name': 'Chest'},
-    {'id': 'abs', 'name': 'Abs'},
-    {'id': 'shoulder', 'name': 'Shoulder / Back'},
-    {'id': 'leg', 'name': 'Leg'},
-    {'id': 'butt', 'name': 'Butt'},
+class _FocusAreaPageState extends ConsumerState<FocusAreaPage> {
+  final List<String> _areas = [
+    'Visible Abs',
+    'Defined Chest',
+    'Big Arms',
+    'Broad Shoulders',
+    'Wide Back',
+    'Strong Legs',
   ];
 
-  void _toggleArea(String id) {
-    setState(() {
-      if (id == 'full_body') {
-        if (_selectedAreas.contains('full_body')) {
-          _selectedAreas.clear();
-        } else {
-          _selectedAreas.clear();
-          _selectedAreas.add('full_body');
-        }
-      } else {
-        _selectedAreas.remove('full_body');
-        if (_selectedAreas.contains(id)) {
-          _selectedAreas.remove(id);
-        } else {
-          _selectedAreas.add(id);
-        }
-      }
-    });
+  Widget _buildProgressTracker(int step, int total) {
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        SizedBox(
+          width: 32,
+          height: 32,
+          child: CircularProgressIndicator(
+            value: step / total,
+            strokeWidth: 3,
+            backgroundColor: FTColors.navyBorder,
+            valueColor: const AlwaysStoppedAnimation<Color>(FTColors.blue),
+          ),
+        ),
+        Text(
+          '$step',
+          style: GoogleFonts.poppins(
+            color: Colors.white,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final focusAreas = ref.watch(onboardingProvider).focusAreas;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF0F0F0F),
+      backgroundColor: FTColors.navy,
       body: Stack(
         children: [
-          // Background accents
+          // Background Glows
           Positioned(
-            top: 100,
-            left: -100,
+            top: -100, right: -100,
             child: Container(
-              width: 400,
-              height: 400,
+              width: 300, height: 300,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.blueAccent.withValues(alpha: 0.05),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.blueAccent.withValues(alpha: 0.05),
-                    blurRadius: 100,
-                    spreadRadius: 50,
-                  ),
-                ],
+                gradient: RadialGradient(
+                  colors: [FTColors.blue.withOpacity(0.15), Colors.transparent],
+                ),
               ),
             ),
           ),
+          
           SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 20),
-                  // Progress indicator
-                  OnboardingProgressBar(
-                    currentStep: 2,
-                    totalSteps: 5,
-                  ),
-                  const SizedBox(height: 40),
-                  Text(
-                    "Select the areas you want to focus on",
-                    style: GoogleFonts.poppins(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                      height: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    "You can select multiple areas.",
-                    style: GoogleFonts.poppins(
-                      fontSize: 16,
-                      color: Colors.white.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  const SizedBox(height: 30),
-                  
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        // Body Illustration Placeholder (Center)
-                        Center(
-                          child: Opacity(
-                            opacity: 0.3,
-                            child: Image.asset(
-                              'assets/images/male.png',
-                              height: 400,
-                              fit: BoxFit.contain,
-                            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Nav
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.pop(),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: FTColors.glassNavy(0.5),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.only(left: 6.0),
+                            child: Icon(Icons.arrow_back_ios, color: FTColors.textPrimary, size: 20),
                           ),
                         ),
-                        
-                        ListView.separated(
-                          padding: const EdgeInsets.symmetric(vertical: 20),
-                          itemCount: _areas.length,
-                          separatorBuilder: (context, index) => const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final area = _areas[index];
-                            final isSelected = _selectedAreas.contains(area['id']);
-                            return _FocusAreaCard(
-                              name: area['name']!,
-                              isSelected: isSelected,
-                              onTap: () => _toggleArea(area['id']!),
-                            );
-                          },
+                      ),
+                      _buildProgressTracker(6, 6),
+                    ],
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: [
+                      Text(
+                        'What do you want to focus on?',
+                        style: GoogleFonts.poppins(
+                          color: FTColors.textPrimary,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
                         ),
-                      ],
+                        textAlign: TextAlign.left,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Choose all that apply',
+                        style: GoogleFonts.poppins(
+                          color: FTColors.textSecondary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                const SizedBox(height: 24),
+                
+                Expanded(
+                  child: ListView.separated(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    itemCount: _areas.length,
+                    separatorBuilder: (context, index) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final area = _areas[index];
+                      final isSelected = focusAreas.contains(area);
+                      return _buildAreaCard(area, isSelected);
+                    },
+                  ),
+                ),
+                
+                // Continue Button
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    height: 56,
+                    decoration: BoxDecoration(
+                      gradient: focusAreas.isNotEmpty ? FTColors.blueGradient : null,
+                      color: focusAreas.isNotEmpty ? null : FTColors.navyCard,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: focusAreas.isNotEmpty ? [
+                        BoxShadow(
+                          color: FTColors.blue.withOpacity(0.4),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        )
+                      ] : [],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: focusAreas.isNotEmpty ? () {
+                         // Next screen, perhaps loading to dashboard
+                         context.go('/landing');
+                      } : null,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        disabledForegroundColor: FTColors.textSecondary,
+                      ),
+                      child: Text(
+                        'Continue',
+                        style: GoogleFonts.poppins(
+                          color: focusAreas.isNotEmpty ? Colors.white : FTColors.textSecondary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ),
-                  
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 24.0, top: 16),
-                    child: Row(
-                      children: [
-                        // Previous Button - Independent operation
-                        SizedBox(
-                          width: 56,
-                          height: 56,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              HapticFeedback.lightImpact();
-                              context.pop();
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white.withValues(alpha: 0.08),
-                              foregroundColor: Colors.white.withValues(alpha: 0.7),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.1),
-                                width: 1,
-                              ),
-                            ),
-                            child: const Icon(Icons.arrow_back_ios_rounded, size: 20),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        // Next Button
-                        Expanded(
-                          child: SizedBox(
-                            height: 64,
-                            child: ElevatedButton(
-                              onPressed: _selectedAreas.isNotEmpty 
-                                  ? () => context.go('/height-selection')
-                                  : null,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.black,
-                                disabledBackgroundColor: Colors.white.withValues(alpha: 0.08),
-                                disabledForegroundColor: Colors.white.withValues(alpha: 0.2),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                elevation: 0,
-                              ),
-                              child: Text(
-                                "NEXT",
-                                style: GoogleFonts.poppins(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 2.0,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class _FocusAreaCard extends StatelessWidget {
-  final String name;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _FocusAreaCard({
-    required this.name,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildAreaCard(String label, bool isSelected) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        ref.read(onboardingProvider.notifier).toggleFocusArea(label);
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),
+        height: 72,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
-          color: isSelected 
-              ? AppColors.blueAccent.withValues(alpha: 0.15) 
-              : Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(20),
+          color: isSelected ? FTColors.navyCard : Colors.white,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected 
-                ? AppColors.blueAccent.withValues(alpha: 0.5) 
-                : Colors.white.withValues(alpha: 0.08),
-            width: isSelected ? 2 : 1,
+            color: isSelected ? FTColors.blue : Colors.transparent,
+            width: 2,
           ),
+          boxShadow: isSelected ? [
+            BoxShadow(
+              color: FTColors.blue.withOpacity(0.25),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            )
+          ] : [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            )
+          ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              name,
+              label,
               style: GoogleFonts.poppins(
+                color: isSelected ? FTColors.textPrimary : Colors.black87,
                 fontSize: 18,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? Colors.white : Colors.white70,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            if (isSelected)
-              const Icon(Icons.check_circle, color: AppColors.blueAccent, size: 24),
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected ? Colors.transparent : Colors.grey.withOpacity(0.5),
+                  width: 2,
+                ),
+                color: isSelected ? FTColors.blue : Colors.transparent,
+              ),
+              child: isSelected 
+                  ? const Icon(Icons.check, color: Colors.white, size: 16)
+                  : null,
+            ),
           ],
         ),
       ),

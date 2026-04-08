@@ -1,11 +1,23 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/theme/ft_colors.dart';
 
-class AiAdaptationScreen extends StatelessWidget {
+class AiAdaptationScreen extends StatefulWidget {
   const AiAdaptationScreen({super.key});
+
+  @override
+  State<AiAdaptationScreen> createState() => _AiAdaptationScreenState();
+}
+
+class _AiAdaptationScreenState extends State<AiAdaptationScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _orbit = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 16),
+  )..repeat();
 
   Widget _buildProgressTracker(int step, int total) {
     return Stack(
@@ -118,71 +130,80 @@ class AiAdaptationScreen extends StatelessWidget {
                 
                 const SizedBox(height: 50),
                 
-                // Professional Static Grid Layout
+                // Spectacular orbit UI: icons slowly rotate around the bot.
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 30),
-                  child: Column(
-                    children: [
-                      // Top row - 3 icons
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _buildGridIcon('assets/icons/fire.svg', 'Burn'),
-                          _buildGridIcon('assets/icons/timer.svg', 'Track'),
-                          _buildGridIcon('assets/icons/heartbeat.svg', 'Health'),
-                        ],
-                      ),
-                      const SizedBox(height: 30),
-                      // Middle row - Central Image with 2 icons on sides
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _buildGridIcon('assets/icons/robot.svg', 'AI Logic'),
-                          const SizedBox(width: 30),
-                          // Enlarge Center Bot Image
-                          Container(
-                            width: 220,
-                            height: 220,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: FTColors.blue.withOpacity(0.4),
-                                  blurRadius: 50,
-                                  spreadRadius: 5,
-                                  offset: const Offset(0, 10),
-                                )
-                              ]
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(30.0),
-                              child: Image.asset(
-                                'assets/images/gymbot_logo.png', // Fixed path
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.smart_toy,
-                                  size: 100,
-                                  color: FTColors.blue,
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: SizedBox(
+                    height: 330,
+                    child: AnimatedBuilder(
+                      animation: _orbit,
+                      builder: (context, _) {
+                        final a = _orbit.value * math.pi * 2;
+                        // Use a slightly flattened orbit so items stay inside safe vertical bounds.
+                        final radiusX = 140.0;
+                        final radiusY = 105.0;
+                        final positions = <({double dx, double dy, String asset, String label})>[
+                          (dx: math.cos(a) * radiusX, dy: math.sin(a) * radiusY, asset: 'assets/icons/fire.svg', label: 'Burn'),
+                          (dx: math.cos(a + 1.05) * radiusX, dy: math.sin(a + 1.05) * radiusY, asset: 'assets/icons/timer.svg', label: 'Track'),
+                          (dx: math.cos(a + 2.10) * radiusX, dy: math.sin(a + 2.10) * radiusY, asset: 'assets/icons/heartbeat.svg', label: 'Health'),
+                          (dx: math.cos(a + 3.15) * radiusX, dy: math.sin(a + 3.15) * radiusY, asset: 'assets/icons/barbell.svg', label: 'Lift'),
+                          (dx: math.cos(a + 4.20) * radiusX, dy: math.sin(a + 4.20) * radiusY, asset: 'assets/icons/pint-glass.svg', label: 'Hydrate'),
+                          (dx: math.cos(a + 5.25) * radiusX, dy: math.sin(a + 5.25) * radiusY, asset: 'assets/icons/robot.svg', label: 'AI'),
+                        ];
+
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 250,
+                              height: 250,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: RadialGradient(
+                                  colors: [
+                                    FTColors.blue.withOpacity(0.16),
+                                    Colors.transparent,
+                                  ],
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 30),
-                          _buildGridIcon('assets/icons/barbell.svg', 'Lift'),
-                        ],
-                      ),
-                      const SizedBox(height: 30),
-                      // Bottom row - 3 icons
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _buildGridIcon('assets/icons/pint-glass.svg', 'Hydrate'),
-                          _buildGridIcon('assets/icons/fire.svg', 'Calories'),
-                          _buildGridIcon('assets/icons/timer.svg', 'Time'),
-                        ],
-                      ),
-                    ],
+                            Container(
+                              width: 220,
+                              height: 220,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: FTColors.blue.withOpacity(0.45),
+                                    blurRadius: 55,
+                                    spreadRadius: 6,
+                                    offset: const Offset(0, 14),
+                                  ),
+                                ],
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(28.0),
+                                child: Image.asset(
+                                  'assets/images/gymbot_logo.png',
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.smart_toy,
+                                    size: 100,
+                                    color: FTColors.blue,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            for (final p in positions)
+                              Transform.translate(
+                                offset: Offset(p.dx, p.dy),
+                                child: _OrbitItem(asset: p.asset, label: p.label),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
                 
@@ -289,6 +310,65 @@ class AiAdaptationScreen extends StatelessWidget {
             color: FTColors.textSecondary,
             fontSize: 13,
             fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    _orbit.dispose();
+    super.dispose();
+  }
+}
+
+class _OrbitItem extends StatelessWidget {
+  const _OrbitItem({required this.asset, required this.label});
+  final String asset;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 62,
+          height: 62,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: FTColors.blue.withOpacity(0.12),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: FTColors.blue.withOpacity(0.25),
+              width: 1.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: FTColors.blue.withOpacity(0.18),
+                blurRadius: 16,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: SvgPicture.asset(
+            asset,
+            colorFilter: const ColorFilter.mode(FTColors.blue, BlendMode.srcIn),
+            placeholderBuilder: (_) => const Icon(
+              Icons.bolt_rounded,
+              color: FTColors.blue,
+              size: 28,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: GoogleFonts.inter(
+            color: FTColors.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],

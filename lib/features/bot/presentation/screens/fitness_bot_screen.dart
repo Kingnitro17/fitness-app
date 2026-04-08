@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/theme/ft_colors.dart';
+import '../../../../presentation/providers/onboarding_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Data Models
@@ -150,12 +152,16 @@ class AIEngine {
     String input, 
     BotMode mode, 
     List<ChatMessage> history,
+    String userProfile,
   ) async {
     // Simulate network latency for realism
     await Future.delayed(Duration(milliseconds: 800 + _rand.nextInt(1200)));
     
     final lower = input.toLowerCase();
-    final context = history.take(6).map((m) => '${m.isUser ? "User" : "Bot"}: ${m.text}').join('\n');
+    final context = ([
+      if (userProfile.isNotEmpty) 'PROFILE:\n$userProfile\n',
+      history.take(6).map((m) => '${m.isUser ? "User" : "Bot"}: ${m.text}').join('\n'),
+    ]).join('\n');
 
     // Mode-aware responses
     switch (mode) {
@@ -314,6 +320,31 @@ This split maximises frequency (each muscle 2×/week) while allowing 48h recover
   }
 
   static String _dietResponse(String input, String ctx) {
+    // Zimbabwe + African-friendly defaults (high-protein, local foods).
+    if (input.contains('zimbabwe') || input.contains('zim') || input.contains('sadza') || input.contains('afrika') || input.contains('africa')) {
+      return '''🥗 **Zimbabwe‑Friendly Meal Ideas (High Protein)**
+
+Here are options using common foods (budget‑aware, gym‑friendly):
+
+**Breakfast**
+• Peanut butter porridge (maputi / oats) + banana  
+• Eggs (2–3) + avocado + tomato/onion
+
+**Lunch**
+• Sadza + chicken stew + covo/rape (greens)  
+• Rice + kapenta + mixed veg
+
+**Dinner**
+• Sweet potatoes + beans/nyimo + spinach  
+• Beef stew + vegetables (go easy on oil)
+
+**Snacks**
+• Roasted groundnuts  
+• Maheu (watch sugar) + boiled eggs  
+• Plain yogurt + fruit
+
+Tell me your goal (gain muscle / lose fat), your training days per week, and your budget level — I’ll build a full weekly meal plan.''';
+    }
     if (input.contains('protein') || input.contains('macro')) {
       return '''🥩 **Macro Blueprint for Muscle & Fat Loss**
 
@@ -663,14 +694,14 @@ What's on your mind?''',
 // Main Bot Screen
 // ─────────────────────────────────────────────────────────────────────────────
 
-class FitnessBotScreen extends StatefulWidget {
+class FitnessBotScreen extends ConsumerStatefulWidget {
   const FitnessBotScreen({super.key});
 
   @override
-  State<FitnessBotScreen> createState() => _FitnessBotScreenState();
+  ConsumerState<FitnessBotScreen> createState() => _FitnessBotScreenState();
 }
 
-class _FitnessBotScreenState extends State<FitnessBotScreen>
+class _FitnessBotScreenState extends ConsumerState<FitnessBotScreen>
     with TickerProviderStateMixin {
   final _uuid = const Uuid();
   final _inputCtrl = TextEditingController();
@@ -781,11 +812,8 @@ class _FitnessBotScreenState extends State<FitnessBotScreen>
     _scrollToBottom();
     await ChatStorageService.save(_conversations);
 
-    final response = await AIEngine.respond(
-      text,
-      _mode,
-      _current!.messages,
-    );
+    final profile = _userProfileString();
+    final response = await AIEngine.respond(text, _mode, _current!.messages, profile);
 
     if (!mounted) return;
 
@@ -1719,5 +1747,25 @@ class _FitnessBotScreenState extends State<FitnessBotScreen>
     final h = dt.hour.toString().padLeft(2, '0');
     final m = dt.minute.toString().padLeft(2, '0');
     return '$h:$m';
+  }
+
+  String _userProfileString() {
+    final s = ref.read(onboardingProvider);
+    final name = s.name.trim();
+    final gender = s.gender.trim();
+    final goal = s.goal.trim();
+    final level = s.fitnessLevel.trim();
+    final days = s.trainingDays;
+    final foods = s.foodTypes;
+
+    final lines = <String>[
+      if (name.isNotEmpty) 'Name: $name',
+      if (gender.isNotEmpty) 'Gender: $gender',
+      if (goal.isNotEmpty) 'Goal: $goal',
+      if (level.isNotEmpty) 'Fitness level: $level',
+      if (days.isNotEmpty) 'Training days: ${days.join(', ')}',
+      if (foods.isNotEmpty) 'Food style: ${foods.join(', ')}',
+    ];
+    return lines.join('\n');
   }
 }

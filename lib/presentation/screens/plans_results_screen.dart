@@ -279,10 +279,10 @@ class _PlansResultsScreenState extends ConsumerState<PlansResultsScreen>
     
     // Target progress percentages
     final targetYourGoal = 100;
-    final targetAboutYou = onboardingData.name.isNotEmpty ? 53 : 0;
-    final targetFitness = 0;
-    final targetLifestyle = 0;
-    final targetPlanSetup = 0;
+    final targetAboutYou = onboardingData.name.isNotEmpty && onboardingData.gender.isNotEmpty ? 100 : 60;
+    final targetFitness = onboardingData.fitnessLevel.isNotEmpty && onboardingData.experience.isNotEmpty ? 100 : 70;
+    final targetLifestyle = onboardingData.foodTypes.isNotEmpty && onboardingData.sleepHours.isNotEmpty ? 100 : 75;
+    final targetPlanSetup = onboardingData.trainingDays.isNotEmpty && onboardingData.goal.isNotEmpty ? 100 : 80;
 
     return Scaffold(
       backgroundColor: FTColors.navy,

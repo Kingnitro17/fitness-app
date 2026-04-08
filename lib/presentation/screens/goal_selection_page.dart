@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../../core/theme/ft_colors.dart';
 import '../providers/onboarding_provider.dart';
+import '../widgets/ft_onboarding_layout.dart';
 
 class GoalSelectionPage extends ConsumerStatefulWidget {
   const GoalSelectionPage({super.key});
@@ -15,248 +14,65 @@ class GoalSelectionPage extends ConsumerStatefulWidget {
 class _GoalSelectionPageState extends ConsumerState<GoalSelectionPage> {
   String? _selectedGoal;
 
-  Widget _buildProgressTracker(int step, int total) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        SizedBox(
-          width: 32,
-          height: 32,
-          child: CircularProgressIndicator(
-            value: step / total,
-            strokeWidth: 3,
-            backgroundColor: FTColors.navyBorder,
-            valueColor: const AlwaysStoppedAnimation<Color>(FTColors.blue),
-          ),
-        ),
-        Text(
-          '$step',
-          style: GoogleFonts.poppins(
-            color: Colors.white,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final gender = ref.watch(onboardingProvider).gender;
     final isFemale = gender.toLowerCase() == 'female';
 
-    return Scaffold(
-      backgroundColor: FTColors.navy,
-      body: Stack(
+    return FtOnboardingScaffold(
+      step: 4,
+      totalSteps: 21,
+      title: "What's your goal?",
+      primaryEnabled: _selectedGoal != null,
+      onPrimaryPressed: _selectedGoal == null
+          ? null
+          : () {
+              ref.read(onboardingProvider.notifier).setGoal(_selectedGoal!);
+              context.go('/body-type-selection');
+            },
+      child: ListView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
         children: [
-          // Background Glows
-          Positioned(
-            top: -100, right: -100,
-            child: Container(
-              width: 300, height: 300,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [FTColors.blue.withOpacity(0.15), Colors.transparent],
-                ),
-              ),
+          FtOptionCard(
+            title: 'Gain muscle',
+            subtitle: 'Strength + size with smart recovery',
+            leading: _HeroThumb(
+              url: isFemale
+                  ? 'https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=240&q=80'
+                  : 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=240&q=80',
             ),
+            selected: _selectedGoal == 'muscle_gain',
+            onTap: () => setState(() => _selectedGoal = 'muscle_gain'),
           ),
-          
-          SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Nav
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      GestureDetector(
-                        onTap: () => context.pop(),
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: FTColors.glassNavy(0.5),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Padding(
-                            padding: EdgeInsets.only(left: 6.0),
-                            child: Icon(Icons.arrow_back_ios, color: FTColors.textPrimary, size: 20),
-                          ),
-                        ),
-                      ),
-                      _buildProgressTracker(4, 21),
-                    ],
-                  ),
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Text(
-                    'What\'s your goal?',
-                    style: GoogleFonts.poppins(
-                      color: FTColors.textPrimary,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                    ),
-                  ),
-                ),
-                
-                const SizedBox(height: 32),
-                
-                Expanded(
-                  child: ListView(
-                    physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    children: [
-                      _buildGoalCard(
-                        'Gain muscle',
-                        isFemale ? 'assets/images/febuild_muscle.png' : 'assets/images/build_muscle.png',
-                        'muscle_gain',
-                      ),
-                      const SizedBox(height: 16),
-                      _buildGoalCard(
-                        'Lose weight',
-                        isFemale ? 'assets/images/felose_weight.png' : 'assets/images/lose_weight.png',
-                        'weight_loss',
-                      ),
-                    ],
-                  ),
-                ),
-                
-                // Continue Button
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    height: 56,
-                    decoration: BoxDecoration(
-                      gradient: _selectedGoal != null ? FTColors.blueGradient : null,
-                      color: _selectedGoal != null ? null : FTColors.navyCard,
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: _selectedGoal != null ? [
-                        BoxShadow(
-                          color: FTColors.blue.withOpacity(0.4),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        )
-                      ] : [],
-                    ),
-                    child: ElevatedButton(
-                      onPressed: _selectedGoal != null ? () {
-                         ref.read(onboardingProvider.notifier).setGoal(_selectedGoal!);
-                         context.go('/body-type-selection');
-                      } : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        disabledForegroundColor: FTColors.textSecondary,
-                      ),
-                      child: Text(
-                        'Continue',
-                        style: GoogleFonts.poppins(
-                          color: _selectedGoal != null ? Colors.white : FTColors.textSecondary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+          const SizedBox(height: 12),
+          FtOptionCard(
+            title: 'Lose weight',
+            subtitle: 'Cardio + strength for fat loss',
+            leading: _HeroThumb(
+              url: isFemale
+                  ? 'https://images.unsplash.com/photo-1550345332-09e3ac987658?auto=format&fit=crop&w=240&q=80'
+                  : 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=240&q=80',
             ),
+            selected: _selectedGoal == 'weight_loss',
+            onTap: () => setState(() => _selectedGoal = 'weight_loss'),
           ),
+          const SizedBox(height: 16),
         ],
       ),
     );
   }
+}
 
-  Widget _buildGoalCard(String label, String assetPath, String id) {
-    final isSelected = _selectedGoal == id;
-    
-    return GestureDetector(
-      onTap: () {
-        setState(() => _selectedGoal = id);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        height: 180,
-        decoration: BoxDecoration(
-          color: isSelected ? FTColors.navyCard : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? FTColors.blue : Colors.transparent,
-            width: 2,
-          ),
-          boxShadow: isSelected ? [
-            BoxShadow(
-              color: FTColors.blue.withOpacity(0.25),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            )
-          ] : [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            )
-          ],
-        ),
-        child: Stack(
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 24),
-                child: Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    color: isSelected ? FTColors.textPrimary : Colors.black87,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  bottomRight: Radius.circular(16),
-                  topRight: Radius.circular(16),
-                ),
-                child: Image.asset(
-                  assetPath,
-                  height: 180,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ),
-            if (isSelected)
-              Positioned(
-                right: 20,
-                top: 20,
-                child: Container(
-                  width: 26,
-                  height: 26,
-                  decoration: const BoxDecoration(
-                    color: FTColors.yellow,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.check, color: FTColors.navy, size: 16),
-                ),
-              ),
-          ],
-        ),
-      ),
+class _HeroThumb extends StatelessWidget {
+  const _HeroThumb({required this.url});
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Image.network(url, width: 52, height: 52, fit: BoxFit.cover),
     );
   }
 }

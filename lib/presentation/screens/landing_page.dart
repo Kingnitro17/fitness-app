@@ -342,7 +342,7 @@ class _LandingPageState extends ConsumerState<LandingPage>
                 children: [
                   // Primary CTA
                   GestureDetector(
-                    onTap: () => context.go('/gender-selection'),
+                    onTap: () => context.go('/cookies'),
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(vertical: 18),
@@ -376,41 +376,6 @@ class _LandingPageState extends ConsumerState<LandingPage>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
-
-                  // Secondary CTA
-                  GestureDetector(
-                    onTap: () => context.go('/dashboard'),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: FTColors.yellow.withOpacity(0.5),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.dashboard_rounded,
-                              color: FTColors.yellow, size: 20),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Explore Dashboard',
-                            style: GoogleFonts.poppins(
-                              color: FTColors.yellow,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
                   const SizedBox(height: 12),
 
                   // Sign in link

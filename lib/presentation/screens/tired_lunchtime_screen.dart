@@ -218,8 +218,8 @@ class _TiredLunchtimeScreenState extends ConsumerState<TiredLunchtimeScreen> {
                     ref.read(onboardingProvider.notifier).setTiredAtLunchtime(
                       _selectedAnswer == 'yes',
                     );
-                    // Navigate to dashboard - onboarding complete
-                    context.go('/dashboard');
+                    // Onboarding complete -> Theme selection -> Loading -> Plan ready -> Signup -> Home
+                    context.go('/theme-selection');
                   } : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.transparent,

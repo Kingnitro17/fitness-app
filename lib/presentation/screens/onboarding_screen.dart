@@ -153,8 +153,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             curve: Curves.easeIn,
                           );
                         } else {
-                          // Navigate to Gender Selection Page
-                          context.go('/gender-selection');
+                          // Cookie consent (pre-onboarding step), then onboarding flow begins.
+                          context.go('/cookies');
                         }
                       },
                       child: Text(
@@ -168,7 +168,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 if (_currentPage < _pages.length - 1) ...[
                   const SizedBox(height: 15),
                   TextButton(
-                    onPressed: () => context.go('/gender-selection'),
+                    onPressed: () => context.go('/cookies'),
                     child: const Text(
                       'SKIP',
                       style: TextStyle(color: Colors.white70, fontWeight: FontWeight.bold),

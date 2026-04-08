@@ -4,19 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'dart:developer' as developer;
-import 'core/theme/app_theme.dart';
-import 'core/theme/gym_theme.dart';
-import 'presentation/widgets/gym_sections.dart';
+import 'core/theme/ft_theme.dart';
+import 'core/theme/theme_controller.dart';
 import 'injection_container.dart';
 import 'presentation/screens/landing_page.dart';
 import 'presentation/screens/gym_splash_screen.dart';
-import 'presentation/screens/gym_home_screen.dart';
-import 'presentation/screens/gym_auth_screens.dart';
-import 'presentation/screens/workout_plans_screen.dart';
-import 'presentation/screens/exercise_library_screen.dart';
-import 'presentation/screens/progress_tracker_screen.dart';
 // Using features/profile/presentation/pages/profile_screen.dart instead
 import 'presentation/screens/gender_selection_page.dart';
 import 'presentation/screens/goal_selection_page.dart';
@@ -46,11 +39,18 @@ import 'features/booking/presentation/screens/class_booking_screen.dart';
 import 'features/membership/presentation/screens/membership_screen.dart';
 import 'features/youtube/presentation/screens/youtube_workouts_screen.dart';
 import 'presentation/screens/auth_screen.dart';
-import 'features/dashboard/presentation/pages/dashboard_screen.dart';
-import 'features/workouts/presentation/pages/workouts_screen.dart';
+
+import 'presentation/screens/theme_selection_screen.dart';
+import 'presentation/screens/loading_progress_screen.dart';
+import 'presentation/screens/ft_shell_screen.dart';
+import 'presentation/screens/ft_home_dashboard_screen.dart';
+import 'presentation/screens/ft_workouts_screen.dart';
+import 'presentation/screens/ft_profile_screen.dart';
+import 'presentation/screens/ft_settings_screen.dart';
+import 'presentation/screens/ft_plan_ready_screen.dart';
+import 'presentation/screens/ft_food_screen.dart';
+import 'presentation/screens/cookies_consent_screen.dart';
 import 'features/progress/presentation/pages/progress_screen.dart';
-import 'features/profile/presentation/pages/profile_screen.dart' as profile_page;
-import 'presentation/widgets/scaffold_with_nav_bar.dart';
 
 void main() async {
   try {
@@ -106,13 +106,16 @@ void main() async {
 }
 
 final goRouterProvider = Provider<GoRouter>((ref) {
-  final shellNavigatorKey = GlobalKey<NavigatorState>();
   return GoRouter(
     initialLocation: '/landing',
     routes: [
       GoRoute(
         path: '/landing',
         builder: (context, state) => const LandingPage(),
+      ),
+      GoRoute(
+        path: '/cookies',
+        builder: (context, state) => const CookiesConsentScreen(),
       ),
       GoRoute(
         path: '/gender-selection',
@@ -232,46 +235,58 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/auth',
         builder: (context, state) => const AuthScreen(),
       ),
+      GoRoute(
+        path: '/theme-selection',
+        builder: (context, state) => const ThemeSelectionScreen(),
+      ),
+      GoRoute(
+        path: '/loading',
+        builder: (context, state) => const LoadingProgressScreen(),
+      ),
+      GoRoute(
+        path: '/plan-ready',
+        builder: (context, state) => const FtPlanReadyScreen(),
+      ),
+      GoRoute(
+        path: '/ft-settings',
+        builder: (context, state) => const FtSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/ft-progress',
+        builder: (context, state) => const ProgressScreen(),
+      ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => ScaffoldWithNavBar(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => FtShellScreen(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/dashboard',
-                builder: (context, state) => const DashboardScreen(),
+                path: '/home',
+                builder: (context, state) => const FtHomeDashboardScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/workouts',
-                builder: (context, state) => const WorkoutsScreen(),
+                path: '/ft-workouts',
+                builder: (context, state) => const FtWorkoutsScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/fitness-bot',
-                builder: (context, state) => const FitnessBotScreen(),
+                path: '/ft-food',
+                builder: (context, state) => const FtFoodScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/progress',
-                builder: (context, state) => const ProgressScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/profile',
-                builder: (context, state) => const profile_page.ProfileScreen(),
+                path: '/ft-profile',
+                builder: (context, state) => const FtProfileScreen(),
               ),
             ],
           ),
@@ -287,11 +302,12 @@ class FutureTimesApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(goRouterProvider);
+    final themeMode = ref.watch(themeControllerProvider);
     return MaterialApp.router(
       title: 'Future Times Gym',
-      theme: GymTheme.lightTheme,
-      darkTheme: GymTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      theme: FtAppTheme.light(),
+      darkTheme: FtAppTheme.dark(),
+      themeMode: themeMode,
       routerConfig: router,
       debugShowCheckedModeBanner: false,
     );

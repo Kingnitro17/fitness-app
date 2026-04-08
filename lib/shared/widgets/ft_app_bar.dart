@@ -104,12 +104,10 @@ class FTAppBar extends StatelessWidget implements PreferredSizeWidget {
 class _CircleIconBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  final Color? color;
 
   const _CircleIconBtn({
     required this.icon,
     required this.onTap,
-    this.color,
   });
 
   @override
@@ -127,7 +125,7 @@ class _CircleIconBtn extends StatelessWidget {
             width: 1.5,
           ),
         ),
-        child: Icon(icon, color: color ?? FTColors.textPrimary, size: 20),
+        child: Icon(icon, color: FTColors.textPrimary, size: 20),
       ),
     );
   }

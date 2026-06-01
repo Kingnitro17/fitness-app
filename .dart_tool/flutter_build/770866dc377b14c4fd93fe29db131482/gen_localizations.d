@@ -1,1 +1,0 @@
- C:\\Users\\HP\\future_times_app\\lib\\l10n\\app_localizations_en.dart C:\\Users\\HP\\future_times_app\\lib\\l10n\\app_localizations_sn.dart C:\\Users\\HP\\future_times_app\\lib\\l10n\\app_localizations.dart:  C:\\Users\\HP\\future_times_app\\l10n.yaml C:\\Users\\HP\\future_times_app\\lib\\l10n\\app_en.arb C:\\Users\\HP\\future_times_app\\lib\\l10n\\app_sn.arb
